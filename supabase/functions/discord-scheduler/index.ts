@@ -52,6 +52,7 @@ import { finishRescheduleRequest, postRescheduleRequest } from '../_shared/resch
 import { closeDisputeThread, ensureDisputeThread, postDisputeComment, reopenDisputeThread } from '../_shared/dispute_flow.ts'
 import { handleEsubEvent } from '../_shared/esub_flow.ts'
 import { runAutoAnnouncements } from '../_shared/announcement_flow.ts'
+import { runDiscordWarnings } from '../_shared/discord_warning_flow.ts'
 import { handleInviteEvent } from '../_shared/invite_flow.ts'
 import { syncBoards } from '../_shared/board_sync.ts'
 import { announceCancelledPairing, finishProposal, postProposal, removeChannel, setupPairing, syncInvite } from '../_shared/preseason_flow.ts'
@@ -478,6 +479,13 @@ Deno.serve(async (req) => {
     if (n) ctx.stats.announcements = n
   } catch (err) {
     await logError(ctx, 'announcements', {}, err)
+  }
+  try {
+    // Rule 3.13: warn teams whose players aren't in the Discord (discord_warning.ts has the schedule).
+    const n = await runDiscordWarnings(ctx.db, ctx.siteUrl, new Date(), (teamId, err) => logError(ctx, 'discord_warning', { team_id: teamId }, err))
+    if (n) ctx.stats.discord_warnings = n
+  } catch (err) {
+    await logError(ctx, 'discord_warning', {}, err)
   }
   try {
     await unreportedAlerts(ctx, Date.now())
