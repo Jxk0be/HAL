@@ -3688,6 +3688,8 @@ export type Database = {
       }
     }
     Functions: {
+      account_action_block: { Args: { p_user: string }; Returns: string }
+      account_history: { Args: { p_user: string }; Returns: string }
       add_dispute_comment: {
         Args: { p_body: string; p_dispute_id: string }
         Returns: string
@@ -3699,8 +3701,16 @@ export type Database = {
         Returns: undefined
       }
       admin_health: { Args: never; Returns: Json }
+      admin_kick_from_discord: {
+        Args: { p_reason?: string; p_user: string }
+        Returns: undefined
+      }
       admin_mismatch_queue: { Args: never; Returns: Json }
       admin_overview: { Args: never; Returns: Json }
+      admin_remove_account: {
+        Args: { p_kick?: boolean; p_reason?: string; p_user: string }
+        Returns: Json
+      }
       admin_set_result: {
         Args: { p_maps: Json; p_match_id: string }
         Returns: undefined
@@ -3812,6 +3822,7 @@ export type Database = {
       }
       delete_team_core: { Args: { p_team_id: string }; Returns: Json }
       disband_team: { Args: { p_team_id: string }; Returns: Json }
+      discord_presence_sweep: { Args: { p_limit?: number }; Returns: number }
       discord_scheduler_tick: { Args: never; Returns: undefined }
       discord_sync_enqueue: {
         Args: { p_action: string; p_payload?: Json }

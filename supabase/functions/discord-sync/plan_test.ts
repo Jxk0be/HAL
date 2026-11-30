@@ -84,5 +84,6 @@ Deno.test('team voice channel is private: hidden and no connect for everyone els
   assertEquals(o.map((x) => x.id), ['g', 't', 'a', 'b'])
   const team = BigInt(o[1]!.allow!)
   for (const bit of [10n, 20n, 21n, 9n, 25n]) assertEquals((team & (1n << bit)) !== 0n, true)
-  assertEquals(o[3], { id: 'b', type: 1, allow: '1024' })
+  // View Channel + Connect: without Connect, Discord refuses every later edit (50001).
+  assertEquals(o[3], { id: 'b', type: 1, allow: String((1n << 10n) | (1n << 20n)) })
 })

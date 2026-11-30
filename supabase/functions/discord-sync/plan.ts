@@ -133,8 +133,9 @@ export function teamVoiceChannelName(tag: string, name: string): string {
 /**
  * Private team voice channel: same people as the text channel. The team and admins can join,
  * talk, stream and use voice activity. These are all default @everyone permissions, so the bot
- * already holds them and Discord accepts the overwrite. The bot only needs to see the channel to
- * keep it in sync.
+ * already holds them and Discord accepts the overwrite. The bot needs View Channel and Connect:
+ * Discord answers Missing Access (50001) to any edit of a voice channel the bot can see but not
+ * connect to, and @everyone is denied Connect here.
  */
 export function teamVoiceOverwrites(opts: {
   guildId: string
@@ -147,7 +148,7 @@ export function teamVoiceOverwrites(opts: {
     { id: opts.guildId, type: 0, deny: perms(PERMISSIONS.VIEW_CHANNEL, PERMISSIONS.CONNECT) }, // @everyone
     { id: opts.teamRoleId, type: 0, allow: member },
     { id: opts.adminRoleId, type: 0, allow: member },
-    { id: opts.botUserId, type: 1, allow: perms(PERMISSIONS.VIEW_CHANNEL) },
+    { id: opts.botUserId, type: 1, allow: perms(PERMISSIONS.VIEW_CHANNEL, PERMISSIONS.CONNECT) },
   ]
 }
 

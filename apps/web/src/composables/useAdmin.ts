@@ -495,6 +495,7 @@ export interface ContentTeam {
   divisionId: string | null
   rosterSize: number
   forfeits: number
+  logoUrl: string | null
 }
 
 async function runWrite(busy: { value: boolean }, p: PromiseLike<{ data?: unknown; error: { code?: string; message: string } | null }>, after: () => Promise<void>, recusedMessage?: string): Promise<Result> {
@@ -524,7 +525,7 @@ export function useContentTeams(seasonId: MaybeRefOrGetter<string | null | undef
     const [{ data }, { data: divs }] = await Promise.all([
       supabase
         .from('teams')
-        .select('id, name, tag, status, division_id, forfeit_count, members:team_members(left_at, is_emergency)')
+        .select('id, name, tag, status, division_id, forfeit_count, logo_url, members:team_members(left_at, is_emergency)')
         .eq('season_id', id)
         .order('name'),
       supabase.from('divisions').select('id, name').eq('season_id', id).order('tier'),
@@ -538,6 +539,7 @@ export function useContentTeams(seasonId: MaybeRefOrGetter<string | null | undef
       divisionId: t.division_id,
       rosterSize: t.members.filter((m) => !m.left_at && !m.is_emergency).length,
       forfeits: t.forfeit_count,
+      logoUrl: t.logo_url,
     }))
     loading.value = false
   }
@@ -702,8 +704,31 @@ export function useContentPlayers() {
     return { ok: true, value: undefined }
   }
 
+  /**
+   * Delete the site account (admin_remove_account). The database refuses staff, yourself, your
+   * teammates, current captains and anyone with league history (use a ban for them); optionally
+   * kicks them from the Discord too, otherwise just takes off their league roles.
+   */
+  async function removeAccount(userId: string, kick: boolean, reason: string): Promise<Result> {
+    busy.value = true
+    const { error } = await supabase.rpc('admin_remove_account', { p_user: userId, p_kick: kick, p_reason: reason.trim() || undefined })
+    busy.value = false
+    if (error) return { ok: false, message: dbErrorMessage(error) }
+    await search(lastQuery)
+    return { ok: true, value: undefined }
+  }
+
+  /** Kick from the Discord server (admin_kick_from_discord); the bot does it within seconds. */
+  async function kickFromDiscord(userId: string, reason: string): Promise<Result> {
+    busy.value = true
+    const { error } = await supabase.rpc('admin_kick_from_discord', { p_user: userId, p_reason: reason.trim() || undefined })
+    busy.value = false
+    if (error) return { ok: false, message: dbErrorMessage(error) }
+    return { ok: true, value: undefined }
+  }
+
   void search('')
-  return { players, loading, busy, search, ban, flagStats, clearStatsFlag }
+  return { players, loading, busy, search, ban, flagStats, clearStatsFlag, removeAccount, kickFromDiscord }
 }
 
 /** Name and tag of every team in a season (for pickers and labels). */

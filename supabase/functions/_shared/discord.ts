@@ -253,6 +253,10 @@ export const getGuildRoles = (guildId: string) => discordRequest<GuildRole[]>('G
 export const getGuildChannels = (guildId: string) =>
   discordRequest<GuildChannel[]>('GET', `/guilds/${guildId}/channels`)
 
+/** Kick a member from the server (they can rejoin with an invite). Needs Kick Members and a higher role. */
+export const kickGuildMember = (guildId: string, userId: string, reason?: string) =>
+  discordRequest('DELETE', `/guilds/${guildId}/members/${userId}`, { reason })
+
 export const getGuildMember = (guildId: string, userId: string) =>
   discordRequest<GuildMember>('GET', `/guilds/${guildId}/members/${userId}`)
 

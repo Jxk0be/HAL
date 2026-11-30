@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import PublicLogNotice from '@/components/admin/PublicLogNotice.vue'
 import RecusedNotice from '@/components/admin/RecusedNotice.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
+import TeamLogo from '@/components/ui/TeamLogo.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiModal from '@/components/ui/UiModal.vue'
@@ -80,6 +81,7 @@ async function confirmDelete() {
     <ul v-else class="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
       <li v-if="!filtered.length" class="px-4 py-3 text-sm text-muted">No teams.</li>
       <li v-for="t in filtered" :key="t.id" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm" :class="isRecused(t.id) ? 'opacity-70' : ''">
+        <TeamLogo :tag="t.tag" :name="t.name" :logo-url="t.logoUrl" size="sm" decorative />
         <span class="min-w-48 flex-1">
           <RouterLink :to="`/teams/${t.id}`" class="font-medium hover:text-accent">{{ t.name }} [{{ t.tag }}]</RouterLink>
           <span class="block text-xs text-muted">{{ t.rosterSize }} {{ t.rosterSize === 1 ? 'player' : 'players' }} · {{ t.forfeits }} {{ t.forfeits === 1 ? 'forfeit' : 'forfeits' }}</span>

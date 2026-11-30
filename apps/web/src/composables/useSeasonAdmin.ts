@@ -35,6 +35,9 @@ export interface AdminTeam {
   captainName: string
   reviewNote: string | null
   createdAt: string
+  /** Team branding (public team-logos bucket URLs), shown so admins see it before approving. */
+  logoUrl: string | null
+  bannerUrl: string | null
 }
 
 export interface Division {
@@ -74,7 +77,7 @@ export function useSeasonAdmin() {
     const { data } = await supabase
       .from('teams')
       .select(
-        'id, name, tag, status, division_id, review_note, created_at, captain:profiles!teams_captain_id_fkey(discord_username, activision_id), members:team_members(left_at, is_emergency)',
+        'id, name, tag, status, division_id, review_note, created_at, logo_url, banner_url, captain:profiles!teams_captain_id_fkey(discord_username, activision_id), members:team_members(left_at, is_emergency)',
       )
       .eq('season_id', seasonId)
       .order('created_at')
@@ -88,6 +91,8 @@ export function useSeasonAdmin() {
       captainName: t.captain?.discord_username ?? t.captain?.activision_id ?? 'Unknown',
       reviewNote: t.review_note,
       createdAt: t.created_at,
+      logoUrl: t.logo_url,
+      bannerUrl: t.banner_url,
     }))
   }
 

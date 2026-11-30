@@ -17,7 +17,7 @@ import { adminClient } from '../_shared/supabase.ts'
 import { postAllGuides, siteUrl } from './guides.ts'
 import { postAnnouncementNow, postCustomAnnouncement, previewAnnouncements } from '../_shared/announcement_flow.ts'
 import type { AnnouncementKey } from '../_shared/announcements.ts'
-import { emptyStats, ensureSettings, fullResync, logError, removeTeamDiscord, syncTeam, syncUser, type SyncEnv } from './sync.ts'
+import { emptyStats, ensureSettings, fullResync, kickFromDiscord, logError, removeTeamDiscord, stripLeagueRoles, syncTeam, syncUser, type SyncEnv } from './sync.ts'
 import { refreshMatchPost } from '../_shared/eights_flow.ts'
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined
@@ -173,6 +173,14 @@ Deno.serve(async (req) => {
         case 'user_sync': {
           const settings = await ensureSettings(env)
           await syncUser(env, String(body.user_id), settings, stats)
+          break
+        }
+        case 'kick_member':
+          await kickFromDiscord(env, String(body.discord_id), (body.user_id as string) ?? null, (body.reason as string) ?? null)
+          break
+        case 'user_removed': {
+          const settings = await ensureSettings(env)
+          await stripLeagueRoles(env, String(body.discord_id), settings)
           break
         }
         case 'eights_votes_closed':

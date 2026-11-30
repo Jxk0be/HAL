@@ -14,9 +14,11 @@ import {
   editRole,
   getGuildChannels,
   getGuildMember,
+  kickGuildMember,
   getGuildRoles,
   removeMemberRole,
   setRolePositions,
+  MISSING_ACCESS,
   UNKNOWN_CHANNEL,
   UNKNOWN_MEMBER,
   UNKNOWN_ROLE,
@@ -203,6 +205,34 @@ export async function syncUser(
   stats.rolesRemoved += remove.length
 }
 
+// ---- Admin moderation (Admin → Content → Players) -------------------------------
+/**
+ * Kick from the server, queued by admin_kick_from_discord() / admin_remove_account(..., kick).
+ * Someone already gone counts as done. Their presence is recorded as "not in the server" when the
+ * site account still exists.
+ */
+export async function kickFromDiscord(env: SyncEnv, discordId: string, userId: string | null, reason: string | null) {
+  try {
+    await kickGuildMember(env.guildId, discordId, reason ? `${REASON}: ${reason}`.slice(0, 500) : REASON)
+  } catch (err) {
+    if (discordErrorCode(err) !== UNKNOWN_MEMBER) throw err
+  }
+  if (userId) await recordPresence(env.db, userId, false)
+}
+
+/** A removed site account keeps nothing league-related on Discord: take off every managed role. */
+export async function stripLeagueRoles(env: SyncEnv, discordId: string, settings: DiscordSettings) {
+  let current: string[]
+  try {
+    current = (await getGuildMember(env.guildId, discordId)).roles
+  } catch (err) {
+    if (discordErrorCode(err) === UNKNOWN_MEMBER) return
+    throw err
+  }
+  const managed = await managedRoleIds(env.db, settings.roles)
+  for (const role of current.filter((r) => managed.has(r))) await removeMemberRole(env.guildId, discordId, role, REASON)
+}
+
 // ---- Teams -------------------------------------------------------------------
 export async function removeTeamDiscord(env: SyncEnv, roleId: string | null, channelId: string | null, voiceChannelId: string | null = null) {
   if (channelId) await ignoreMissing(deleteChannel(channelId, REASON))
@@ -307,8 +337,22 @@ export async function syncTeam(
       team.discord_voice_channel_id && channelNames.has(team.discord_voice_channel_id) ? team.discord_voice_channel_id : null
     if (voiceId) {
       const rename = channelNames.get(voiceId) !== voiceName ? { name: voiceName } : {}
-      await editChannel(voiceId, { ...rename, parent_id: settings.team_category_id, permission_overwrites: voiceOverwrites }, REASON)
-    } else {
+      try {
+        await editChannel(voiceId, { ...rename, parent_id: settings.team_category_id, permission_overwrites: voiceOverwrites }, REASON)
+      } catch (err) {
+        if (discordErrorCode(err) !== MISSING_ACCESS) throw err
+        // Locked out of our own channel (made before the bot gave itself Connect): try to delete
+        // it, then make a fresh one below. If the delete is refused too, ask for a manual delete.
+        const stale = voiceId
+        voiceId = null
+        await deleteChannel(stale, REASON).catch(async () => {
+          await logError(db, 'team_voice_channel_stale', { team_id: teamId, channel_id: stale }, new Error(
+            `Replaced the team voice channel "${channelNames.get(stale) ?? stale}" because the bot couldn't manage it. Delete the old one by hand in Discord.`,
+          ))
+        })
+      }
+    }
+    if (!voiceId) {
       voiceId = (
         await createChannel(
           guildId,

@@ -76,7 +76,7 @@ const { isRecused } = useRecusal()
       <UiEmptyState v-if="teams.length === 0" title="No approved teams" description="Approve teams first, then place them here." />
       <ul v-else class="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
         <li v-for="t in teams" :key="t.id" class="flex flex-wrap items-center gap-3 px-4 py-2.5">
-          <TeamLogo :tag="t.tag" :name="t.name" size="sm" decorative />
+          <TeamLogo :tag="t.tag" :name="t.name" :logo-url="t.logoUrl" size="sm" decorative />
           <span class="min-w-0 flex-1 truncate text-sm">{{ t.name }}</span>
           <RecusedNotice v-if="isRecused(t.id)" />
           <div v-else class="w-48">
