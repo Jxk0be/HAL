@@ -325,7 +325,7 @@ const lockDate = computed(() =>
           <p class="text-sm text-muted">
             You'll go back on the free agent list.
             <template v-if="changesCount"> This uses one of the team's season roster changes.</template>
-            You can't join another team in this division for 7 days.
+            You can't join or create another team in this division for 24 hours.
           </p>
           <template #footer>
             <UiButton variant="ghost" @click="leaveOpen = false">Stay</UiButton>

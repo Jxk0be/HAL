@@ -137,7 +137,7 @@ export function buildAnnouncement(key: AnnouncementKey, s: AnnouncementSeason, n
       title = days === 0 ? 'Roster changes now count' : `Roster changes start counting ${inDays(days)}`
       lines = [
         `From ${ts(at)} every player added or dropped uses one of your team's **${changes}** for the season (3.9). Check how many you have left on My Team.`,
-        `A player who leaves or is dropped can't join another team in the same division for 7 days (3.11).`,
+        `A player who leaves or is dropped can't join another team in the same division for 24 hours (3.11).`,
         `Short for one match? Captains can request an **emergency sub** on the match page instead: no roster change used (4.3).`,
       ]
       break

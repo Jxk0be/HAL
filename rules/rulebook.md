@@ -6,6 +6,7 @@ Effective: November 20, 2026
 
 Recent changes:
 
+- **Nov 30, 2026** Changed 3.11: the wait after leaving or being dropped from a team is now 24 hours instead of 7 days.
 - **Nov 28, 2026** Added 3.13: every player on a roster, starters and subs, must be in the BIL Discord server.
 
 ## 1. General
@@ -67,7 +68,7 @@ Recent changes:
 
 **3.10** Rosters lock about 2 weeks before the playoffs. League staff publish the exact lock date for each season. After the lock, no players can be added or dropped except by staff.
 
-**3.11** A player who is dropped or leaves a team cannot join another team in the same division for 7 days.
+**3.11** A player who is dropped or leaves a team cannot join or create another team in the same division for 24 hours.
 
 **3.12** Team names, tags and logos must follow the conduct rules in Section 11. Staff may require a team to change any of them.
 

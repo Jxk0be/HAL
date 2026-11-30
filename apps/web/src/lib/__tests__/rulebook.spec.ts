@@ -134,6 +134,7 @@ Recent changes:
   it('reads the real rulebook changes', () => {
     const real = parseRulebook(bundled)
     expect(real.changes.length).toBeGreaterThan(0)
-    expect(real.changes[0]!.rules).toContain('3.13')
+    expect(real.changes.every((c) => c.date)).toBe(true)
+    expect(real.changes.some((c) => c.rules.includes('3.13'))).toBe(true)
   })
 })
