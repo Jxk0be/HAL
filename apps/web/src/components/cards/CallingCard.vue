@@ -16,6 +16,10 @@ const props = defineProps<{
   tag?: string | null
   /** Accessible name for the art (the card title). */
   label?: string
+  /** Background mode: the art fills its (positioned) parent, no frame, no name, hidden from screen readers. */
+  backdrop?: boolean
+  /** No motion (long lists, so a page of rows stays cheap). */
+  still?: boolean
 }>()
 
 const uid = useId()
@@ -137,7 +141,13 @@ const ariaLabel = computed(() => `${props.label ?? 'Calling card'}${props.name ?
 </script>
 
 <template>
-  <div class="cc @container relative aspect-[15/4] w-full overflow-hidden rounded-lg border border-line bg-[#0b0b0d]" role="img" :aria-label="ariaLabel">
+  <div
+    class="cc overflow-hidden bg-[#0b0b0d]"
+    :class="[backdrop ? 'pointer-events-none absolute inset-0' : '@container relative aspect-[15/4] w-full rounded-lg border border-line', still ? 'cc-still' : '']"
+    :role="backdrop ? undefined : 'img'"
+    :aria-label="backdrop ? undefined : ariaLabel"
+    :aria-hidden="backdrop ? 'true' : undefined"
+  >
     <svg viewBox="0 0 600 160" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 size-full" aria-hidden="true">
       <defs>
         <pattern :id="id('scan')" width="4" height="4" patternUnits="userSpaceOnUse">
@@ -433,8 +443,8 @@ const ariaLabel = computed(() => `${props.label ?? 'Calling card'}${props.name ?
     </svg>
 
     <!-- Name plate: readable on every design -->
-    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/25 to-transparent" aria-hidden="true" />
-    <div v-if="name" class="absolute bottom-0 left-0 flex max-w-[65%] items-end gap-[1.2cqw] p-[2.4cqw]" aria-hidden="true">
+    <div v-if="!backdrop" class="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/25 to-transparent" aria-hidden="true" />
+    <div v-if="name && !backdrop" class="absolute bottom-0 left-0 flex max-w-[65%] items-end gap-[1.2cqw] p-[2.4cqw]" aria-hidden="true">
       <span class="h-[7cqw] w-[0.6cqw] shrink-0 bg-brand" />
       <span class="min-w-0 leading-none">
         <span v-if="tag" class="block font-heading text-[2.6cqw] tracking-[0.2em] text-accent uppercase">[{{ tag }}]</span>
@@ -603,6 +613,12 @@ const ariaLabel = computed(() => `${props.label ?? 'Calling card'}${props.name ?
   to {
     stroke-dashoffset: 0;
   }
+}
+.cc-still :is(.cc-pulse, .cc-spin, .cc-sweep, .cc-twinkle, .cc-beam, .cc-grid, .cc-ember, .cc-streak, .cc-glitch, .cc-jitter-a, .cc-jitter-b, .cc-roll, .cc-signal) {
+  animation: none;
+}
+.cc-still .cc-ember {
+  opacity: 0.6;
 }
 @media (prefers-reduced-motion: reduce) {
   .cc :is(.cc-pulse, .cc-spin, .cc-sweep, .cc-twinkle, .cc-beam, .cc-grid, .cc-ember, .cc-streak, .cc-glitch, .cc-jitter-a, .cc-jitter-b, .cc-roll, .cc-signal) {

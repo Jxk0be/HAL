@@ -1,10 +1,12 @@
 <script setup lang="ts" generic="T extends { key: string }">
+import CardBackdrop from '@/components/cards/CardBackdrop.vue'
 import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 
 const props = defineProps<{
   /** Up to 3 entries, best first. */
-  entries: readonly (T & { name: string; meta?: string; to?: RouteLocationRaw })[]
+  /** `card`: an equipped calling card id, drawn behind the entry. */
+  entries: readonly (T & { name: string; meta?: string; to?: RouteLocationRaw; card?: string | null })[]
   label?: string
 }>()
 
@@ -18,11 +20,13 @@ const orderClass = (rank: number) =>
 
 <template>
   <ol :aria-label="label ?? 'Top 3'" class="grid gap-3 sm:grid-cols-3 sm:items-start">
-    <li
+    <CardBackdrop
       v-for="s in slots"
       :key="s.entry.key"
-      class="texture-stripes card-accent relative overflow-hidden rounded-xl border border-line bg-surface p-5"
-      :class="orderClass(s.rank)"
+      as="li"
+      :card="s.entry.card"
+      class="card-accent rounded-xl border border-line p-5"
+      :class="[orderClass(s.rank), s.entry.card ? '' : 'texture-stripes bg-surface']"
       :style="s.rank === 1 ? undefined : { '--card-accent': 'var(--color-line-strong)' }"
     >
       <div class="flex items-start justify-between gap-3">
@@ -48,6 +52,6 @@ const orderClass = (rank: number) =>
         </div>
       </div>
       <slot name="stat" :entry="s.entry" :rank="s.rank" />
-    </li>
+    </CardBackdrop>
   </ol>
 </template>

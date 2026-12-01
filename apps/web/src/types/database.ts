@@ -4050,6 +4050,7 @@ export type Database = {
           activision_id: string
           availability: string
           avatar_url: string
+          calling_card: string
           discord_username: string
           id: string
           note: string
@@ -4094,6 +4095,7 @@ export type Database = {
         Returns: {
           activision_id: string
           avatar_url: string
+          calling_card: string
           discord_username: string
           id: string
           listed: boolean
@@ -4265,6 +4267,7 @@ export type Database = {
           activision_id: string
           avatar_url: string
           banned: boolean
+          calling_card: string
           discord_username: string
           id: string
           is_captain: boolean
@@ -4471,6 +4474,7 @@ export type Database = {
           activision_id: string
           avatar_url: string
           avg_score: number
+          calling_card: string
           deaths: number
           incomplete: boolean
           incomplete_reason: string

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CardBackdrop from '@/components/cards/CardBackdrop.vue'
 import CallingCard from '@/components/cards/CallingCard.vue'
 import { callingCardById } from '@/config/callingCards'
 import { computed } from 'vue'
@@ -56,7 +57,7 @@ const equippedCard = computed(() => callingCardById(auth.profile?.calling_card))
       <!-- Identity -->
       <aside class="flex flex-col gap-6">
         <UiCard>
-          <div class="flex items-center gap-4">
+          <CardBackdrop :card="auth.profile?.calling_card" wash="soft" class="-m-2 flex items-center gap-4 rounded-lg p-2">
             <UiAvatar :src="auth.avatarUrl" :name="auth.displayName" size="lg" decorative />
             <div class="min-w-0">
               <p class="truncate font-heading text-2xl">{{ auth.displayName }}</p>
@@ -64,7 +65,7 @@ const equippedCard = computed(() => callingCardById(auth.profile?.calling_card))
                 {{ auth.profile?.activision_id ?? 'No Activision ID yet' }}
               </p>
             </div>
-          </div>
+          </CardBackdrop>
           <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4 text-sm">
             <div>
               <dt class="eyebrow text-muted">Platform</dt>

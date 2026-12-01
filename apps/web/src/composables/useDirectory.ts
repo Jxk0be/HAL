@@ -18,6 +18,8 @@ export interface FreeAgentCard {
   note: string | null
   postId: string | null
   postedAt: string | null
+  /** Equipped calling card id, or null. */
+  callingCard: string | null
 }
 
 export interface DirectoryPlayer {
@@ -33,6 +35,8 @@ export interface DirectoryPlayer {
   teamRole: MemberRole | null
   isCaptain: boolean
   isCoCaptain: boolean
+  /** Equipped calling card id, or null. */
+  callingCard: string | null
 }
 
 /** Paginated, filterable Free Agents board (30 per page). Reloads when the viewer signs in/out. */
@@ -71,6 +75,7 @@ export function useFreeAgentBoard() {
       note: r.note,
       postId: r.post_id,
       postedAt: r.posted_at,
+      callingCard: r.calling_card,
     }))
   }
 
@@ -104,6 +109,7 @@ function mapPlayer(r: {
   team_role: MemberRole | null
   is_captain: boolean
   is_co_captain: boolean
+  calling_card: string | null
 }): DirectoryPlayer {
   return {
     id: r.id,
@@ -121,6 +127,7 @@ function mapPlayer(r: {
     teamRole: r.team_role,
     isCaptain: r.is_captain,
     isCoCaptain: r.is_co_captain,
+    callingCard: r.calling_card,
   }
 }
 

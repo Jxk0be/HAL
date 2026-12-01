@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CallingCard from '@/components/cards/CallingCard.vue'
+import CardBackdrop from '@/components/cards/CardBackdrop.vue'
 import { callingCardById } from '@/config/callingCards'
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -98,7 +98,15 @@ const statSlots = computed(() => {
     </div>
 
     <template v-else>
-      <section class="border-b border-t-4 border-line" :style="headerStyle" aria-labelledby="player-name">
+      <!-- Equipped calling card fills the header; otherwise the profile color tint. -->
+      <CardBackdrop
+        as="section"
+        :card="callingCard?.id"
+        wash="soft"
+        class="border-b border-t-4 border-line"
+        :style="callingCard ? { borderTopColor: accent } : headerStyle"
+        aria-labelledby="player-name"
+      >
         <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:px-6 sm:py-14">
           <UiAvatar :src="player.avatarUrl" :name="player.name" size="lg" decorative />
           <div class="min-w-0 flex-1">
@@ -128,16 +136,8 @@ const statSlots = computed(() => {
               </li>
             </ul>
           </div>
-          <CallingCard
-            v-if="callingCard"
-            class="w-full shrink-0 sm:w-80 lg:w-[28rem]"
-            :card="callingCard.id"
-            :label="callingCard.name"
-            :name="player.name"
-            :tag="player.team?.tag"
-          />
         </div>
-      </section>
+      </CardBackdrop>
 
       <div class="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[20rem_1fr]">
         <div class="flex flex-col gap-6">

@@ -10,6 +10,7 @@ export interface FreeAgentResult {
   avatarUrl: string | null
   activisionId: string | null
   platform: Platform | null
+  callingCard: string | null
 }
 
 /**
@@ -36,6 +37,7 @@ export function useFreeAgentSearch(query: Ref<string>, limit = 8) {
       avatarUrl: r.avatar_url,
       activisionId: r.activision_id,
       platform: r.platform,
+      callingCard: r.calling_card,
     }))
     loading.value = false
   }

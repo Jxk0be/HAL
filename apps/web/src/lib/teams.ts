@@ -13,6 +13,8 @@ export interface RosterPlayer {
   avatarUrl: string | null
   activisionId: string | null
   platform: Platform | null
+  /** Equipped calling card id, or null. */
+  callingCard?: string | null
   isCaptain: boolean
   isCoCaptain: boolean
 }

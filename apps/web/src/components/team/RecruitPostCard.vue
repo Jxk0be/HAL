@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CardBackdrop from '@/components/cards/CardBackdrop.vue'
 import { computed, reactive, ref, useId, watch } from 'vue'
 import UiCard from '@/components/ui/UiCard.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
@@ -147,7 +148,7 @@ defineExpose({ reload: recruit.reload })
           <h3 id="recruit-interested" class="eyebrow text-muted">Interested players ({{ interested.length }})</h3>
           <p v-if="interested.length === 0" class="mt-2 text-sm text-faint">Nobody yet.</p>
           <ul v-else class="mt-2 flex flex-col gap-2">
-            <li v-for="p in interested" :key="p.id" class="flex items-center gap-3">
+            <CardBackdrop v-for="p in interested" :key="p.id" as="li" :card="p.callingCard" still class="flex items-center gap-3 rounded-md" :class="p.callingCard ? 'px-2 py-1.5' : ''">
               <UiAvatar :src="p.avatarUrl" :name="p.name" size="sm" decorative />
               <div class="min-w-0 flex-1">
                 <RouterLink :to="`/players/${p.id}`" class="block truncate text-sm font-medium hover:text-accent">{{ p.name }}</RouterLink>
@@ -157,7 +158,7 @@ defineExpose({ reload: recruit.reload })
               <UiButton v-else-if="spots.open > 0 && !locked" size="sm" :disabled="actions.busy.value" @click="invite(p.id, p.name)">
                 Invite<span class="sr-only"> {{ p.name }}</span>
               </UiButton>
-            </li>
+            </CardBackdrop>
           </ul>
         </section>
       </div>

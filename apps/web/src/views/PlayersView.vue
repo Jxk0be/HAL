@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CardBackdrop from '@/components/cards/CardBackdrop.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiAvatar from '@/components/ui/UiAvatar.vue'
@@ -48,8 +49,12 @@ const { search, page, pages, players, total, loading, error } = usePlayerDirecto
       <template v-else>
         <!-- Cards (mobile) -->
         <ul class="flex flex-col gap-2 sm:hidden" aria-label="Players">
-          <li v-for="p in players" :key="p.id">
-            <RouterLink :to="`/players/${p.id}`" class="flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-3 hover:border-accent-dim">
+          <CardBackdrop v-for="p in players" :key="p.id" as="li" :card="p.callingCard" still class="rounded-lg">
+            <RouterLink
+              :to="`/players/${p.id}`"
+              class="flex items-center gap-3 rounded-lg border border-line px-3 py-3 hover:border-accent-dim"
+              :class="p.callingCard ? '' : 'bg-surface'"
+            >
               <UiAvatar :src="p.avatarUrl" :name="p.name" size="md" decorative />
               <div class="min-w-0 flex-1">
                 <p class="truncate font-medium">{{ p.name }}</p>
@@ -59,7 +64,7 @@ const { search, page, pages, players, total, loading, error } = usePlayerDirecto
                 </p>
               </div>
             </RouterLink>
-          </li>
+          </CardBackdrop>
         </ul>
         <!-- Table (sm and up) -->
         <div class="hidden overflow-x-auto rounded-lg border border-line bg-surface sm:block" :aria-busy="loading">
@@ -76,10 +81,12 @@ const { search, page, pages, players, total, loading, error } = usePlayerDirecto
             <tbody>
               <tr v-for="p in players" :key="p.id" class="border-b border-line last:border-b-0 hover:bg-surface-2">
                 <td class="px-4 py-3">
-                  <RouterLink :to="`/players/${p.id}`" class="flex items-center gap-3 font-medium hover:text-accent">
-                    <UiAvatar :src="p.avatarUrl" :name="p.name" size="sm" decorative />
-                    {{ p.name }}
-                  </RouterLink>
+                  <CardBackdrop :card="p.callingCard" still class="-mx-2 -my-1.5 rounded-md px-2 py-1.5 sm:max-w-80">
+                    <RouterLink :to="`/players/${p.id}`" class="flex items-center gap-3 font-medium hover:text-accent">
+                      <UiAvatar :src="p.avatarUrl" :name="p.name" size="sm" decorative />
+                      <span class="truncate">{{ p.name }}</span>
+                    </RouterLink>
+                  </CardBackdrop>
                 </td>
                 <td class="px-4 py-3 text-muted">{{ p.activisionId }}</td>
                 <td class="px-4 py-3"><PlatformBadge :platform="p.platform" /></td>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import UiAvatar from '@/components/ui/UiAvatar.vue'
+import CardBackdrop from '@/components/cards/CardBackdrop.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import PlatformBadge from '@/components/ui/PlatformBadge.vue'
 import type { RosterPlayer } from '@/lib/teams'
@@ -17,10 +18,14 @@ defineProps<{
   <div>
     <!-- Cards (mobile) -->
     <ul class="flex flex-col gap-2 sm:hidden" :aria-label="caption">
-      <li
+      <CardBackdrop
         v-for="p in players"
         :key="p.memberId"
-        class="flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-3"
+        as="li"
+        :card="p.callingCard"
+        still
+        class="flex items-center gap-3 rounded-lg border border-line px-3 py-3"
+        :class="p.callingCard ? '' : 'bg-surface'"
       >
         <UiAvatar :src="p.avatarUrl" :name="p.name" size="md" decorative />
         <div class="min-w-0 flex-1">
@@ -39,7 +44,7 @@ defineProps<{
           </p>
         </div>
         <slot name="actions" :player="p" />
-      </li>
+      </CardBackdrop>
     </ul>
 
     <!-- Table (sm and up) -->
@@ -58,13 +63,13 @@ defineProps<{
         <tbody>
           <tr v-for="p in players" :key="p.memberId" class="border-b border-line last:border-b-0 hover:bg-surface-2">
             <td class="px-4 py-3">
-              <span class="flex items-center gap-3">
+              <CardBackdrop :card="p.callingCard" still class="-mx-2 -my-1.5 flex max-w-96 items-center gap-3 rounded-md px-2 py-1.5">
                 <UiAvatar :src="p.avatarUrl" :name="p.name" size="sm" decorative />
                 <RouterLink v-if="linkPlayers" :to="`/players/${p.userId}`" class="font-medium hover:text-accent">{{ p.name }}</RouterLink>
                 <span v-else class="font-medium">{{ p.name }}</span>
                 <UiBadge v-if="p.isCaptain" variant="accent">Captain</UiBadge>
                 <UiBadge v-else-if="p.isCoCaptain" variant="accent">Co-captain</UiBadge>
-              </span>
+              </CardBackdrop>
             </td>
             <td class="px-4 py-3 text-muted">{{ p.activisionId ?? '—' }}</td>
             <td class="px-4 py-3"><PlatformBadge :platform="p.platform" /></td>

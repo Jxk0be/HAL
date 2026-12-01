@@ -20,6 +20,8 @@ export interface LeaderboardRow extends Record<string, unknown> {
   avg_score: number | null
   incomplete: boolean
   incomplete_reason: string | null
+  /** Equipped calling card id, or null. */
+  calling_card?: string | null
 }
 
 export type LeaderboardKey = 'kd' | 'kills' | 'avg_score'

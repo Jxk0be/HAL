@@ -16,7 +16,7 @@ export interface SentInvite {
   id: string
   role: MemberRole | null
   expiresAt: string
-  player: { id: string; name: string; avatarUrl: string | null; activisionId: string | null }
+  player: { id: string; name: string; avatarUrl: string | null; activisionId: string | null; callingCard: string | null }
 }
 
 /** The signed-in player's pending invites, with accept/decline. */
@@ -78,7 +78,7 @@ export function useTeamInvites(teamId: MaybeRefOrGetter<string | null | undefine
     }
     const { data } = await supabase
       .from('team_invites')
-      .select('id, role, expires_at, player:profiles!team_invites_user_id_fkey(id, discord_username, avatar_url, activision_id)')
+      .select('id, role, expires_at, player:profiles!team_invites_user_id_fkey(id, discord_username, avatar_url, activision_id, calling_card)')
       .eq('team_id', id)
       .eq('status', 'pending')
       .gt('expires_at', new Date().toISOString())
@@ -91,6 +91,7 @@ export function useTeamInvites(teamId: MaybeRefOrGetter<string | null | undefine
         id: i.player.id,
         name: i.player.discord_username ?? 'Player',
         avatarUrl: i.player.avatar_url,
+        callingCard: i.player.calling_card,
         activisionId: i.player.activision_id,
       },
     }))

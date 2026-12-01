@@ -107,6 +107,7 @@ export interface InterestedPlayer {
   activisionId: string | null
   avatarUrl: string | null
   platform: string | null
+  callingCard: string | null
   at: string
 }
 
@@ -150,7 +151,7 @@ export function useTeamRecruitPost(teamId: () => string | null | undefined) {
     if (p) {
       const { data: rows } = await supabase
         .from('team_recruit_interest')
-        .select('created_at, player:profiles(id, discord_username, activision_id, avatar_url, platform)')
+        .select('created_at, player:profiles(id, discord_username, activision_id, avatar_url, platform, calling_card)')
         .eq('post_id', p.id)
         .order('created_at', { ascending: false })
       interested.value = (rows ?? []).flatMap((r) =>
@@ -162,6 +163,7 @@ export function useTeamRecruitPost(teamId: () => string | null | undefined) {
                 activisionId: r.player.activision_id,
                 avatarUrl: r.player.avatar_url,
                 platform: r.player.platform,
+                callingCard: r.player.calling_card,
                 at: r.created_at,
               },
             ]

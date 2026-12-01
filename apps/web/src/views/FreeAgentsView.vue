@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CardBackdrop from '@/components/cards/CardBackdrop.vue'
 import { computed, reactive, ref } from 'vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import UiInput from '@/components/ui/UiInput.vue'
@@ -167,7 +168,15 @@ const posted = (iso: string | null) =>
         :description="search || platform || role ? 'Try a different search or clear the filters.' : 'Players appear here once they log in and finish their profile.'"
       />
       <ul v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" :aria-busy="loading">
-        <li v-for="p in rows" :key="p.id" class="flex flex-col rounded-lg border border-line bg-surface p-5">
+        <CardBackdrop
+          v-for="p in rows"
+          :key="p.id"
+          as="li"
+          :card="p.callingCard"
+          still
+          class="flex flex-col rounded-lg border border-line p-5"
+          :class="p.callingCard ? '' : 'bg-surface'"
+        >
           <div class="flex items-start gap-3">
             <UiAvatar :src="p.avatarUrl" :name="p.name" size="md" decorative />
             <div class="min-w-0 flex-1">
@@ -220,7 +229,7 @@ const posted = (iso: string | null) =>
               </template>
             </div>
           </div>
-        </li>
+        </CardBackdrop>
       </ul>
 
       <UiPagination v-model="page" :pages="pages" :total="total" label="Free agent pages" />

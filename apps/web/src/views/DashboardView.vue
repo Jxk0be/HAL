@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CardBackdrop from '@/components/cards/CardBackdrop.vue'
 import { computed } from 'vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import UiCard from '@/components/ui/UiCard.vue'
@@ -244,11 +245,11 @@ const adminTiles = computed(() => {
             <UiButton to="/my-team" variant="secondary" size="sm">My team</UiButton>
           </div>
           <ul class="mt-5 grid gap-2 sm:grid-cols-2">
-            <li v-for="p in roster" :key="p.userId" class="flex items-center gap-3 rounded-lg bg-surface-2 px-3 py-2">
+            <CardBackdrop v-for="p in roster" :key="p.userId" as="li" :card="p.callingCard" still class="flex items-center gap-3 rounded-lg px-3 py-2" :class="p.callingCard ? '' : 'bg-surface-2'">
               <UiAvatar :src="p.avatarUrl" :name="p.name" size="sm" decorative />
               <span class="min-w-0 flex-1 truncate">{{ p.name }}</span>
               <UiBadge :variant="p.role === 'starter' ? 'accent' : 'neutral'">{{ p.isCaptain ? 'Captain' : p.role === 'starter' ? 'Starter' : 'Sub' }}</UiBadge>
-            </li>
+            </CardBackdrop>
           </ul>
           <div class="mt-4 grid grid-cols-2 gap-3">
             <UiStatTile label="Roster changes" :value="changesLeft" accent="neutral" />

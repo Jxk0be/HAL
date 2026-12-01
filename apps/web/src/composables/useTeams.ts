@@ -37,14 +37,14 @@ const TEAM_DETAIL_SELECT = `
   division:divisions(name),
   season:seasons(name, status, max_roster, max_starters, max_subs, max_roster_changes, roster_lock_at),
   members:team_members(id, user_id, role, joined_at, left_at, is_emergency,
-    profile:profiles(discord_username, avatar_url, activision_id, platform))
+    profile:profiles(discord_username, avatar_url, activision_id, platform, calling_card))
 `
 const TEAM_DETAIL_SELECT_PUBLIC = `
   id, name, tag, logo_url, banner_url, description, status, season_id, division_id, forfeit_count, captain_id, co_captain_id, roster_changes_used, review_note,
   division:divisions(name),
   season:seasons(name, status, max_roster, max_starters, max_subs, max_roster_changes, roster_lock_at),
   members:team_members(id, user_id, role, joined_at, left_at, is_emergency,
-    profile:profiles(avatar_url, activision_id, platform))
+    profile:profiles(avatar_url, activision_id, platform, calling_card))
 `
 
 /** Public list of teams in the active season (removed teams hidden). */
@@ -132,6 +132,7 @@ export function useTeam(id: MaybeRefOrGetter<string | null | undefined>) {
         avatarUrl: m.profile?.avatar_url ?? null,
         activisionId: m.profile?.activision_id ?? null,
         platform: m.profile?.platform ?? null,
+        callingCard: m.profile?.calling_card ?? null,
         isCaptain: m.user_id === data.captain_id,
         isCoCaptain: m.user_id === data.co_captain_id,
       }))

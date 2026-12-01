@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CardBackdrop from '@/components/cards/CardBackdrop.vue'
 import { computed, ref, watch } from 'vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import UiAvatar from '@/components/ui/UiAvatar.vue'
@@ -102,6 +103,7 @@ const podium = computed(() =>
     name: r.activision_id ?? 'Unknown player',
     meta: r.team_tag ?? 'Free agent',
     to: `/players/${r.user_id}`,
+    card: r.calling_card ?? null,
     row: r,
   })),
 )
@@ -193,7 +195,7 @@ const ready = useReady(
         <UiTable v-model:sort="sort" :columns="columns" :rows="shown" row-key="user_id" :caption="`${seasonName ?? 'Season'} player leaderboard`" sort-rows>
           <template #cell-rank="{ index }"><span class="font-heading text-base">{{ index + 1 }}</span></template>
           <template #cell-activision_id="{ row }">
-            <span class="flex items-center gap-2.5">
+            <CardBackdrop :card="asRow(row).calling_card" still class="-mx-2 -my-1 flex max-w-80 items-center gap-2.5 rounded-md px-2 py-1">
               <UiAvatar :src="asRow(row).avatar_url" :name="asRow(row).activision_id" size="xs" decorative />
               <span class="min-w-0">
                 <RouterLink :to="`/players/${asRow(row).user_id}`" class="block truncate font-medium hover:text-accent">
@@ -207,7 +209,7 @@ const ready = useReady(
                   Incomplete data<span class="sr-only">: {{ asRow(row).incomplete_reason }}</span>
                 </span>
               </span>
-            </span>
+            </CardBackdrop>
           </template>
           <template #cell-team_tag="{ row }">
             <RouterLink v-if="asRow(row).team_id" :to="`/teams/${asRow(row).team_id}`" class="font-medium text-accent hover:text-accent-strong">

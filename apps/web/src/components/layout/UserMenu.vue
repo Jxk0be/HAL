@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CardBackdrop from '@/components/cards/CardBackdrop.vue'
 import { ref, useId, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { onClickOutside, onKeyStroke } from '@vueuse/core'
@@ -73,9 +74,9 @@ async function logout() {
         aria-label="Account"
         class="absolute right-0 z-40 mt-2 w-56 overflow-hidden rounded-md border border-line-strong bg-surface-2 py-1 shadow-pop"
       >
-        <p class="truncate border-b border-line px-4 py-2.5 text-xs text-muted">
+        <CardBackdrop as="p" :card="auth.profile?.calling_card" still class="truncate border-b border-line px-4 py-2.5 text-xs text-muted">
           Signed in as <span class="text-text">{{ auth.displayName }}</span>
-        </p>
+        </CardBackdrop>
         <RouterLink class="block px-4 py-2 text-sm hover:bg-surface-3" to="/dashboard" @click="open = false">
           Dashboard
         </RouterLink>
