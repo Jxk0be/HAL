@@ -114,6 +114,8 @@ export function standingsBoard(
 export interface ScheduleMatch {
   id: string
   scheduledAt: string
+  /** Team-scheduled with no agreed time: scheduledAt is the deadline. */
+  timeTbd?: boolean
   status: string
   home: { name: string; tag: string }
   away: { name: string; tag: string }
@@ -138,6 +140,7 @@ function matchLine(m: ScheduleMatch, siteUrl: string): string {
     case 'disputed':
       return `⏳ ${vs} · result pending · ${link}`
     default:
+      if (m.timeTbd) return `🕓 ${vs} · time TBD, must start by ${discordTime(m.scheduledAt, 'f')} · ${link}`
       return `${discordTime(m.scheduledAt, 'f')} · ${vs} · ${link}`
   }
 }

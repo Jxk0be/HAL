@@ -15,10 +15,12 @@ const SETTLED = ['confirmed', 'forfeit', 'cancelled'] as const
 const CHECKIN_OPEN_MS = 15 * 60_000
 const CHECKIN_CLOSE_MS = 30 * 60_000
 
-export type NextMatchAction = 'checkin' | 'report' | 'watch' | 'view'
+export type NextMatchAction = 'schedule' | 'checkin' | 'report' | 'watch' | 'view'
 
 /** What the signed-in player should do next on their own next match. */
 export function nextMatchAction(m: MatchCardData, isCaptain: boolean, now = Date.now()): NextMatchAction {
+  // Team-scheduled with no agreed time: scheduledAt is only the deadline.
+  if (m.timeTbd) return isCaptain && m.status === 'scheduled' ? 'schedule' : 'view'
   const start = new Date(m.scheduledAt).getTime()
   if (m.broadcastLive) return 'watch'
   if (isCaptain && now >= start - CHECKIN_OPEN_MS && now <= start + CHECKIN_CLOSE_MS && m.status !== 'disputed') {
@@ -79,12 +81,21 @@ export function useDashboard() {
     isCaptain.value
       ? myMatches.value.filter(
           (m) =>
+            !m.timeTbd &&
             new Date(m.scheduledAt).getTime() <= now &&
             ['checkin_open', 'live', 'awaiting_reports', 'scheduled'].includes(m.status),
         )
       : [],
   )
   const disputed = computed(() => myMatches.value.filter((m) => m.status === 'disputed'))
+  /** Captains: this week's (and next week's) matches that still need a time (rule 6). */
+  const toSchedule = computed(() =>
+    isCaptain.value
+      ? myMatches.value.filter(
+          (m) => m.timeTbd && m.status === 'scheduled' && m.playBy && new Date(m.playBy).getTime() - now < 8 * 24 * 3600_000,
+        )
+      : [],
+  )
   const reschedulesForMe = computed(() =>
     isCaptain.value ? reschedules.value.filter((r) => r.teamId !== teamId.value) : [],
   )
@@ -110,6 +121,7 @@ export function useDashboard() {
       invites.value.length +
       esubRequests.value.length +
       reschedulesForMe.value.length +
+      toSchedule.value.length +
       toReport.value.length +
       disputed.value.length,
   )
@@ -128,6 +140,7 @@ export function useDashboard() {
     respondInvite,
     esubRequests,
     reschedulesForMe,
+    toSchedule,
     toReport,
     disputed,
     todoCount,

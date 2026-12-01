@@ -78,7 +78,7 @@ const cta = computed<{ label: string; to: string } | null>(() => {
   if (m) {
     const start = new Date(m.scheduledAt).getTime()
     const now = Date.now()
-    if (now >= start - 15 * 60_000 && now <= start + 30 * 60_000) return { label: 'Check in', to: `/matches/${m.id}` }
+    if (!m.timeTbd && now >= start - 15 * 60_000 && now <= start + 30 * 60_000) return { label: 'Check in', to: `/matches/${m.id}` }
     return { label: 'View my match', to: `/matches/${m.id}` }
   }
   return null
@@ -98,7 +98,9 @@ const settings = computed(() => {
     ['Format', `${site.teamSize} · ${site.seriesFormat}`],
     ['Roster', `${s.max_starters} starters + ${s.max_subs} subs (max ${s.max_roster})`],
     ['Matches per week', String(s.matches_per_week)],
-    ['Match nights', `${s.match_nights.map((n) => nightNames[n] ?? n).join(' & ')} · ${to12h(s.match_time)}`],
+    s.team_scheduling
+      ? ['Match times', `Set by the teams each week · start by Sun ${to12h(s.play_by_time)}`]
+      : ['Match nights', `${s.match_nights.map((n) => nightNames[n] ?? n).join(' & ')} · ${to12h(s.match_time)}`],
     ['Regular season', `${s.regular_weeks} weeks`],
     ['Playoffs', `Top ${s.playoff_teams}`],
     ['Roster changes', `${s.max_roster_changes} per team`],
@@ -112,7 +114,7 @@ const dates = computed(() => {
   const out: { label: string; iso: string }[] = []
   if (s.signups_open_at) out.push({ label: 'Signups open', iso: s.signups_open_at })
   if (s.starts_on) {
-    out.push({ label: 'Season starts', iso: zonedToUtc(s.starts_on, s.match_time.slice(0, 5), tz).toISOString() })
+    out.push({ label: 'Season starts', iso: zonedToUtc(s.starts_on, s.team_scheduling ? '00:00' : s.match_time.slice(0, 5), tz).toISOString() })
     out.push({
       label: 'Playoffs',
       iso: zonedToUtc(addDays(mondayOf(s.starts_on), s.regular_weeks * 7), '00:00', tz).toISOString(),

@@ -9,7 +9,9 @@
  *    disputes to #admin-only, #teams-recruiting cards and "I'm interested" notices, and preseason invites, shared channels and proposals
  *    (preseason_flow.ts). Other types stay queued for later features.
  *
- * 2b. Match-day channels for both teams (matchday_flow.ts).
+ * 2b. Match-day channels for both teams (matchday_flow.ts): weekly matchup channels for
+ *     team-scheduled matches from Monday 12:00 AM ET, 15 minutes before for fixed-time ones; plus
+ *     48h/24h deadline reminders for matches with no agreed time (matchup_flow.ts).
  *
  * 3. Live boards (board_sync.ts): #team-rosters, #standings, #match-schedule, #sub-board and the
  *    weekly #player-of-the-week post, edited only when their content changes.
@@ -47,6 +49,7 @@ import { dueKinds, scanWindow, type Kind } from './plan.ts'
 import { deleteLfgMessage, publishLfg } from '../_shared/lfg_sync.ts'
 import { deleteRecruitMessage, notifyInterest, publishRecruit } from '../_shared/recruit_sync.ts'
 import { syncMatchdayChannels } from '../_shared/matchday_flow.ts'
+import { announceUnplayed, finishTimeProposal, postTimeProposal, runDeadlineReminders } from '../_shared/matchup_flow.ts'
 import { refreshDiscordProfiles } from '../_shared/discord_profile.ts'
 import { finishRescheduleRequest, postRescheduleRequest } from '../_shared/reschedule_flow.ts'
 import { closeDisputeThread, ensureDisputeThread, postDisputeComment, reopenDisputeThread } from '../_shared/dispute_flow.ts'
@@ -90,6 +93,8 @@ const HANDLED = [
   'preseason_proposal',
   'preseason_pairing_cancelled',
   'preseason_channel_removed',
+  'match_time_proposal',
+  'match_unplayed',
 ]
 const MAX_ATTEMPTS = 5
 
@@ -148,6 +153,7 @@ async function matchPosts(ctx: Ctx, now: number) {
     .from('matches')
     .select(MATCH_COLUMNS)
     .in('status', ['scheduled', 'checkin_open'])
+    .eq('time_tbd', false) // no agreed time yet: scheduled_at is only the deadline
     .gte('scheduled_at', from)
     .lt('scheduled_at', to)
   if (error) throw error
@@ -187,6 +193,7 @@ async function unreportedAlerts(ctx: Ctx, now: number) {
     .from('matches')
     .select(MATCH_COLUMNS)
     .in('status', ['scheduled', 'checkin_open', 'live', 'awaiting_reports'])
+    .eq('time_tbd', false)
     .lt('scheduled_at', new Date(now - 24 * 3600_000).toISOString())
     .gte('scheduled_at', new Date(now - 7 * 24 * 3600_000).toISOString())
   if (error) throw error
@@ -394,6 +401,15 @@ async function handleOutbox(ctx: Ctx, row: { id: number; type: string; payload: 
     case 'preseason_channel_removed':
       await removeChannel(String(p.channel_id))
       return
+    case 'match_time_proposal':
+      if (p.event === 'answered') await finishTimeProposal(ctx.db, String(p.proposal_id), ctx.siteUrl, p.quiet === true)
+      else await postTimeProposal(ctx.db, String(p.proposal_id), ctx.siteUrl)
+      bump(ctx, 'match_time')
+      return
+    case 'match_unplayed':
+      await announceUnplayed(ctx.db, matchId, ctx.siteUrl, ctx.channels.admin, ctx.adminRole)
+      bump(ctx, 'unplayed')
+      return
     case 'mismatch_opened': {
       if (!ctx.channels.admin) return
       const m = await loadMatch(ctx.db, matchId)
@@ -473,6 +489,13 @@ Deno.serve(async (req) => {
     if (md.archived) ctx.stats.matchday_archived = md.archived
   } catch (err) {
     await logError(ctx, 'matchday', {}, err)
+  }
+  try {
+    // Team-scheduled matches with no agreed time: 48h and 24h before the deadline.
+    const n = await runDeadlineReminders(ctx.db, ctx.siteUrl, Date.now(), (matchId, err) => logError(ctx, 'deadline_reminder', { match_id: matchId }, err))
+    if (n) ctx.stats.deadline_reminders = n
+  } catch (err) {
+    await logError(ctx, 'deadline_reminder', {}, err)
   }
   try {
     const n = await runAutoAnnouncements(ctx.db, ctx.siteUrl)

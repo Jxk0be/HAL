@@ -1390,6 +1390,112 @@ export type Database = {
           },
         ]
       }
+      match_time_proposals: {
+        Row: {
+          created_at: string
+          discord_channel_id: string | null
+          discord_message_id: string | null
+          id: string
+          match_id: string
+          proposed_at: string
+          proposed_by: string
+          responded_at: string | null
+          responded_by: string | null
+          status: Database["public"]["Enums"]["reschedule_status"]
+          team_id: string
+        }
+        Insert: {
+          created_at?: string
+          discord_channel_id?: string | null
+          discord_message_id?: string | null
+          id?: string
+          match_id: string
+          proposed_at: string
+          proposed_by: string
+          responded_at?: string | null
+          responded_by?: string | null
+          status?: Database["public"]["Enums"]["reschedule_status"]
+          team_id: string
+        }
+        Update: {
+          created_at?: string
+          discord_channel_id?: string | null
+          discord_message_id?: string | null
+          id?: string
+          match_id?: string
+          proposed_at?: string
+          proposed_by?: string
+          responded_at?: string | null
+          responded_by?: string | null
+          status?: Database["public"]["Enums"]["reschedule_status"]
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_time_proposals_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "match_results_v"
+            referencedColumns: ["match_id"]
+          },
+          {
+            foreignKeyName: "match_time_proposals_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_time_proposals_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "free_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_time_proposals_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_time_proposals_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_time_proposals_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "free_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_time_proposals_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_time_proposals_responded_by_fkey"
+            columns: ["responded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_time_proposals_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       matches: {
         Row: {
           away_series: number | null
@@ -1404,16 +1510,19 @@ export type Database = {
           discord_match_channel_closed_at: string | null
           discord_match_channel_id: string | null
           division_id: string | null
+          double_forfeit: boolean
           forfeit_team_id: string | null
           home_series: number | null
           home_team_id: string
           id: string
+          play_by: string | null
           playoff_round: number | null
           result_source: Database["public"]["Enums"]["result_source"] | null
           scheduled_at: string
           season_id: string
           stage: Database["public"]["Enums"]["match_stage"]
           status: Database["public"]["Enums"]["match_status"]
+          time_tbd: boolean
           updated_at: string
           vod_url: string | null
           week: number
@@ -1432,16 +1541,19 @@ export type Database = {
           discord_match_channel_closed_at?: string | null
           discord_match_channel_id?: string | null
           division_id?: string | null
+          double_forfeit?: boolean
           forfeit_team_id?: string | null
           home_series?: number | null
           home_team_id: string
           id?: string
+          play_by?: string | null
           playoff_round?: number | null
           result_source?: Database["public"]["Enums"]["result_source"] | null
           scheduled_at: string
           season_id: string
           stage?: Database["public"]["Enums"]["match_stage"]
           status?: Database["public"]["Enums"]["match_status"]
+          time_tbd?: boolean
           updated_at?: string
           vod_url?: string | null
           week: number
@@ -1460,16 +1572,19 @@ export type Database = {
           discord_match_channel_closed_at?: string | null
           discord_match_channel_id?: string | null
           division_id?: string | null
+          double_forfeit?: boolean
           forfeit_team_id?: string | null
           home_series?: number | null
           home_team_id?: string
           id?: string
+          play_by?: string | null
           playoff_round?: number | null
           result_source?: Database["public"]["Enums"]["result_source"] | null
           scheduled_at?: string
           season_id?: string
           stage?: Database["public"]["Enums"]["match_stage"]
           status?: Database["public"]["Enums"]["match_status"]
+          time_tbd?: boolean
           updated_at?: string
           vod_url?: string | null
           week?: number
@@ -2142,6 +2257,7 @@ export type Database = {
           avatar_url: string | null
           banned_until: string | null
           bio: string | null
+          calling_card: string | null
           cod_rank: Database["public"]["Enums"]["cod_rank"] | null
           controller_confirmed_at: string | null
           created_at: string
@@ -2170,6 +2286,7 @@ export type Database = {
           avatar_url?: string | null
           banned_until?: string | null
           bio?: string | null
+          calling_card?: string | null
           cod_rank?: Database["public"]["Enums"]["cod_rank"] | null
           controller_confirmed_at?: string | null
           created_at?: string
@@ -2198,6 +2315,7 @@ export type Database = {
           avatar_url?: string | null
           banned_until?: string | null
           bio?: string | null
+          calling_card?: string | null
           cod_rank?: Database["public"]["Enums"]["cod_rank"] | null
           controller_confirmed_at?: string | null
           created_at?: string
@@ -2666,6 +2784,7 @@ export type Database = {
           max_starters: number
           max_subs: number
           name: string
+          play_by_time: string
           playoff_teams: number
           preseason_generated_at: string | null
           preseason_invites_at: string | null
@@ -2675,6 +2794,7 @@ export type Database = {
           signups_open_at: string | null
           starts_on: string | null
           status: Database["public"]["Enums"]["season_status"]
+          team_scheduling: boolean
           timezone: string
           updated_at: string
         }
@@ -2690,6 +2810,7 @@ export type Database = {
           max_starters?: number
           max_subs?: number
           name: string
+          play_by_time?: string
           playoff_teams?: number
           preseason_generated_at?: string | null
           preseason_invites_at?: string | null
@@ -2699,6 +2820,7 @@ export type Database = {
           signups_open_at?: string | null
           starts_on?: string | null
           status?: Database["public"]["Enums"]["season_status"]
+          team_scheduling?: boolean
           timezone?: string
           updated_at?: string
         }
@@ -2714,6 +2836,7 @@ export type Database = {
           max_starters?: number
           max_subs?: number
           name?: string
+          play_by_time?: string
           playoff_teams?: number
           preseason_generated_at?: string | null
           preseason_invites_at?: string | null
@@ -2723,6 +2846,7 @@ export type Database = {
           signups_open_at?: string | null
           starts_on?: string | null
           status?: Database["public"]["Enums"]["season_status"]
+          team_scheduling?: boolean
           timezone?: string
           updated_at?: string
         }
@@ -3908,6 +4032,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      enforce_match_deadlines: { Args: never; Returns: number }
       enqueue_notification: {
         Args: { p_payload: Json; p_type: string }
         Returns: undefined
@@ -4020,6 +4145,14 @@ export type Database = {
       is_staff: { Args: never; Returns: boolean }
       is_staff_for: { Args: { p_user_id: string }; Returns: boolean }
       is_stream_url: { Args: { p_url: string }; Returns: boolean }
+      league_play_by: {
+        Args: { p_season_id: string; p_week: number }
+        Returns: string
+      }
+      league_week_start: {
+        Args: { p_season_id: string; p_week: number }
+        Returns: string
+      }
       leave_team: { Args: { p_team_id: string }; Returns: undefined }
       lfg_remove_as: { Args: { p_user_id: string }; Returns: Json }
       lfg_set_message: {
@@ -4060,10 +4193,35 @@ export type Database = {
         }
         Returns: boolean
       }
+      match_cancel_time: { Args: { p_proposal_id: string }; Returns: undefined }
+      match_cancel_time_as: {
+        Args: { p_actor: string; p_proposal_id: string }
+        Returns: undefined
+      }
       match_captain_team: { Args: { p_match_id: string }; Returns: string }
       match_of_dispute: { Args: { p_dispute_id: string }; Returns: string }
       match_of_map: { Args: { p_match_map_id: string }; Returns: string }
+      match_propose_time: {
+        Args: { p_at: string; p_match_id: string }
+        Returns: string
+      }
+      match_propose_time_as: {
+        Args: { p_actor: string; p_at: string; p_match_id: string }
+        Returns: string
+      }
+      match_respond_time: {
+        Args: { p_accept: boolean; p_proposal_id: string }
+        Returns: undefined
+      }
+      match_respond_time_as: {
+        Args: { p_accept: boolean; p_actor: string; p_proposal_id: string }
+        Returns: undefined
+      }
       match_settled: { Args: { p_match_id: string }; Returns: boolean }
+      match_time_problem: {
+        Args: { p_at: string; p_match_id: string; p_min_lead?: string }
+        Returns: string
+      }
       my_discord_presence: {
         Args: never
         Returns: {
@@ -4292,6 +4450,21 @@ export type Database = {
         Args: { p_accept: boolean; p_actor: string; p_invite_id: string }
         Returns: string
       }
+      schedulable_matches_for: {
+        Args: { p_actor: string }
+        Returns: {
+          discord_match_channel_id: string
+          match_id: string
+          opponent_name: string
+          opponent_tag: string
+          play_by: string
+          scheduled_at: string
+          stage: Database["public"]["Enums"]["match_stage"]
+          team_id: string
+          time_tbd: boolean
+          week: number
+        }[]
+      }
       season_leaderboard: {
         Args: { p_season_id: string }
         Returns: {
@@ -4376,6 +4549,10 @@ export type Database = {
         Returns: undefined
       }
       try_uuid: { Args: { p: string }; Returns: string }
+      undo_forfeit_counts: {
+        Args: { m: Database["public"]["Tables"]["matches"]["Row"] }
+        Returns: undefined
+      }
       volunteer_for_sub_as: {
         Args: {
           p_actor: string

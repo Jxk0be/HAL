@@ -57,6 +57,8 @@ Deno.test('schedule: result, upcoming and canceled lines', () => {
   assert(lines[0]!.startsWith('✅') && lines[0]!.includes('**3-1**'))
   assert(lines[1]!.startsWith('<t:'))
   assert(lines[2]!.startsWith('~~'))
+  const tbd = scheduleBoard({ seasonName: 'Season 1', week: 2, matches: [{ ...m('d', 'scheduled', '2027-01-11T00:00:00Z'), timeTbd: true }] }, SITE)
+  assert(tbd.embeds![0]!.description!.startsWith('🕓') && tbd.embeds![0]!.description!.includes('time TBD'))
 })
 
 Deno.test('sub board: buttons carry match and team, volunteers listed', () => {

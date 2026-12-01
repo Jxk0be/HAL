@@ -180,7 +180,7 @@ async function scheduleBoards(db: SupabaseClient, channelId: string, siteUrl: st
   const { data, error } = await db
     .from('matches')
     .select(
-      'id, season_id, week, scheduled_at, status, home_series, away_series, division:divisions(name), ' +
+      'id, season_id, week, scheduled_at, time_tbd, status, home_series, away_series, division:divisions(name), ' +
         'home:teams!matches_home_team_id_fkey(name, tag), away:teams!matches_away_team_id_fkey(name, tag)',
     )
     .in('season_id', seasons.map((s) => s.id))
@@ -196,6 +196,7 @@ async function scheduleBoards(db: SupabaseClient, channelId: string, siteUrl: st
     g.matches.push({
       id: m.id,
       scheduledAt: m.scheduled_at,
+      timeTbd: Boolean(m.time_tbd),
       status: m.status,
       home: m.home,
       away: m.away,

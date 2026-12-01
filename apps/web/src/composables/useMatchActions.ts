@@ -55,6 +55,49 @@ export const rescheduleActions = {
   cancel: (requestId: string) => call<void>(supabase.rpc('cancel_reschedule', { p_request_id: requestId })),
 }
 
+// ---- Team-scheduled match times (rule 6) ---------------------------------------------
+export interface TimeProposal {
+  id: string
+  teamId: string
+  proposedAt: string
+  status: RescheduleStatus
+  createdAt: string
+}
+
+export const matchTimeActions = {
+  propose: (matchId: string, at: Date) =>
+    call<string>(supabase.rpc('match_propose_time', { p_match_id: matchId, p_at: at.toISOString() })),
+  respond: (proposalId: string, accept: boolean) =>
+    call<void>(supabase.rpc('match_respond_time', { p_proposal_id: proposalId, p_accept: accept })),
+  cancel: (proposalId: string) => call<void>(supabase.rpc('match_cancel_time', { p_proposal_id: proposalId })),
+}
+
+/** Proposed times for one team-scheduled match (public), newest first. */
+export function useMatchTimeProposals(matchId: MaybeRefOrGetter<string | null | undefined>) {
+  const proposals = ref<TimeProposal[]>([])
+  const loading = ref(true)
+  async function load() {
+    const id = toValue(matchId)
+    if (!id) return
+    const { data } = await supabase
+      .from('match_time_proposals')
+      .select('id, team_id, proposed_at, status, created_at')
+      .eq('match_id', id)
+      .order('created_at', { ascending: false })
+    proposals.value = (data ?? []).map((p) => ({ id: p.id, teamId: p.team_id, proposedAt: p.proposed_at, status: p.status, createdAt: p.created_at }))
+    loading.value = false
+  }
+  watch(
+    () => toValue(matchId),
+    () => {
+      loading.value = true
+      void load()
+    },
+    { immediate: true },
+  )
+  return { proposals, loading, reload: load }
+}
+
 /** Reschedule requests for one match (public), newest first. */
 export function useMatchReschedules(matchId: MaybeRefOrGetter<string | null | undefined>) {
   const requests = ref<RescheduleRequest[]>([])

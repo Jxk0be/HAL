@@ -178,7 +178,7 @@ defineExpose({ reload: recruit.reload })
         <UiInput
           v-model="form.availability"
           label="When you play"
-          placeholder="Scrims Mon/Wed, match nights Tue/Thu 9 PM ET"
+          placeholder="Scrims Mon/Wed, matches weeknights around 9 PM ET"
           :error="form.availability.length > RECRUIT_AVAILABILITY_MAX ? `Keep it under ${RECRUIT_AVAILABILITY_MAX} characters.` : undefined"
         />
         <div class="flex flex-col gap-1.5">

@@ -14,6 +14,10 @@ export interface PhaseSeason {
   roster_lock_at?: string | null
   match_nights?: readonly string[] | null
   match_time?: string | null
+  /** Teams set their own times each week (rule 6): the week's milestone is its deadline. */
+  team_scheduling?: boolean | null
+  /** Weekly deadline on Sunday, "19:00:00". */
+  play_by_time?: string | null
   playoff_teams?: number | null
 }
 
@@ -92,6 +96,7 @@ export interface Milestone {
 /** Match nights of one league week (Monday `monday`), as instants, in order. */
 function nightsOfWeek(season: PhaseSeason, monday: string): Date[] {
   const tz = season.timezone ?? LEAGUE_TZ
+  if (season.team_scheduling) return []
   const time = (season.match_time ?? '21:00').slice(0, 5)
   return (season.match_nights ?? ['tue', 'thu'])
     .map((n) => NIGHTS.indexOf(n as (typeof NIGHTS)[number]))
@@ -110,7 +115,7 @@ export function nextMilestone(season: PhaseSeason, now: Date = new Date()): Mile
   const candidates: Milestone[] = []
 
   if (monday && (season.status === 'signups' || season.status === 'draft')) {
-    const first = nightsOfWeek(season, monday)[0]
+    const first = season.team_scheduling ? zonedToUtc(monday, '00:00', tz) : nightsOfWeek(season, monday)[0]
     if (first) candidates.push({ label: 'Season starts', at: first })
   }
   if (season.roster_lock_at && season.status !== 'complete') {
@@ -120,7 +125,14 @@ export function nextMilestone(season: PhaseSeason, now: Date = new Date()): Mile
     const w = weekAt(season, now) ?? 1
     for (const week of [w, w + 1]) {
       if (week < 1 || week > season.regular_weeks) continue
-      nightsOfWeek(season, addDays(monday, (week - 1) * 7)).forEach((at, i) =>
+      const weekMonday = addDays(monday, (week - 1) * 7)
+      if (season.team_scheduling) {
+        // Team-scheduled: every match that week has to start by Sunday's deadline.
+        const time = (season.play_by_time ?? '19:00').slice(0, 5)
+        candidates.push({ label: `Week ${week} · matches must start by`, at: zonedToUtc(addDays(weekMonday, 6), time, tz) })
+        continue
+      }
+      nightsOfWeek(season, weekMonday).forEach((at, i) =>
         candidates.push({ label: `Week ${week} · match night ${i + 1}`, at }),
       )
     }

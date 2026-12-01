@@ -19,7 +19,7 @@ const props = withDefaults(
 const final = computed(() => props.match.status === 'confirmed' || props.match.status === 'forfeit')
 const score = (side: 'home' | 'away') => {
   const m = props.match
-  if (m.status === 'forfeit') return m.forfeitTeamId === m[side].id ? 0 : 3
+  if (m.status === 'forfeit') return m.doubleForfeit || m.forfeitTeamId === m[side].id ? 0 : 3
   return side === 'home' ? m.homeSeries : m.awaySeries
 }
 const won = (side: 'home' | 'away') => final.value && props.match.winnerTeamId === props.match[side].id
@@ -49,6 +49,7 @@ const label = computed(() => {
         <span class="text-faint">–</span>
         <span :class="won('away') ? 'text-accent' : 'text-muted'">{{ score('away') }}</span>
       </template>
+      <span v-else-if="match.timeTbd" class="text-xs text-muted">Time TBD</span>
       <span v-else class="text-xs text-muted"><LeagueTime :iso="match.scheduledAt" short /></span>
     </span>
     <span class="flex min-w-0 flex-1 items-center gap-2">
@@ -70,7 +71,9 @@ const label = computed(() => {
     <div class="flex items-center justify-between gap-2 text-xs text-muted">
       <span>
         <template v-if="match.stage === 'playoff'">Playoffs · </template>
-        {{ weekLabel(match.week) }} · <LeagueTime :iso="match.scheduledAt" />
+        {{ weekLabel(match.week) }} ·
+        <template v-if="match.timeTbd">Time TBD, by <LeagueTime :iso="match.scheduledAt" /></template>
+        <LeagueTime v-else :iso="match.scheduledAt" />
       </span>
       <MatchStatus :match="match" />
     </div>

@@ -10,6 +10,8 @@ import { boldText } from '../discord-sync/plan.ts'
 import { weekLabel } from './match_messages.ts'
 
 export const MATCHDAY_CATEGORY = 'Match Day'
+/** Weekly channels for team-scheduled matches (open from Monday of the match's week). */
+export const MATCHUP_CATEGORY = 'Matchups'
 export const ARCHIVE_CATEGORY = 'Match Archive'
 /** Discord's limit on channels in one category. */
 export const CATEGORY_LIMIT = 50

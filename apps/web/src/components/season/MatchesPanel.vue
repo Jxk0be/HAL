@@ -67,11 +67,17 @@ function inWeek(m: MatchCardData, w: string) {
 const filtered = computed(() =>
   props.matches.filter((m) => inWeek(m, week.value) && (!team.value || m.home.id === team.value || m.away.id === team.value)),
 )
-/** Grouped by match night (the viewer's calendar day). */
+/**
+ * Grouped by match day (the viewer's calendar day). Matches the teams haven't set a time for yet
+ * go in one group per deadline, after the scheduled ones of that week.
+ */
 const nights = computed(() => {
   const groups = new Map<string, MatchCardData[]>()
-  for (const m of filtered.value) {
-    const day = formatLocalDay(m.scheduledAt)
+  const sorted = [...filtered.value].sort(
+    (a, b) => a.week - b.week || Number(a.timeTbd) - Number(b.timeTbd) || a.scheduledAt.localeCompare(b.scheduledAt),
+  )
+  for (const m of sorted) {
+    const day = m.timeTbd ? `Time not set yet · must start by ${formatLocalDay(m.scheduledAt)}` : formatLocalDay(m.scheduledAt)
     groups.set(day, [...(groups.get(day) ?? []), m])
   }
   return [...groups].map(([day, list]) => ({ day, list }))

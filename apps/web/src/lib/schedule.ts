@@ -1,7 +1,8 @@
 /**
  * Regular-season schedule generator (circle-method round robin).
  *
- * The season has weeks × nights "rounds" (8 × 2 = 16). Each round, every team plays once (or has
+ * The season has weeks × nights "rounds" (8 × 2 = 16); team-scheduled seasons use weeks × matches
+ * per week instead, and every match gets that week's Sunday deadline instead of a time (rule 6). Each round, every team plays once (or has
  * a bye when the team count is odd). The round robin needs n−1 rounds for n teams (n rounded up
  * to even); when that's fewer than the season's rounds, further cycles repeat it with home and
  * away swapped and the round order rotated, so repeat opponents are spread evenly.
@@ -18,14 +19,24 @@ export interface ScheduleOptions {
   matchTime: string
   timezone: string
   seed: number
+  /**
+   * Team-scheduled season: the Sunday deadline (HH:MM). Rounds per week come from `perWeek`, and
+   * each match's playBy is that week's Sunday at this time.
+   */
+  playByTime?: string
+  /** Matches per team per week when team-scheduled. */
+  perWeek?: number
 }
 
 export interface GeneratedMatch {
   week: number // 1-based
   round: number // 1-based across the season
-  night: Night
+  /** Fixed match night, or null when team-scheduled. */
+  night: Night | null
   date: string // YYYY-MM-DD in the league time zone
-  defaultAt: string // ISO UTC instant
+  defaultAt: string // ISO UTC instant (the deadline when team-scheduled)
+  /** Team-scheduled: the match has to start by this instant. */
+  playBy: string | null
   homeTeamId: string
   awayTeamId: string
 }
@@ -86,7 +97,9 @@ export function roundRobin(teams: readonly string[]): [string, string][][] {
 export function generateSchedule(opts: ScheduleOptions): Schedule {
   if (opts.teamIds.length < 2) return { matches: [], byes: [] }
   const nights = [...opts.nights].sort((a, b) => NIGHTS.indexOf(a) - NIGHTS.indexOf(b))
-  const totalRounds = opts.weeks * nights.length
+  const teamScheduled = Boolean(opts.playByTime)
+  const perWeek = teamScheduled ? Math.max(1, opts.perWeek ?? 2) : nights.length
+  const totalRounds = opts.weeks * perWeek
   const base = roundRobin(shuffle(opts.teamIds, opts.seed))
 
   const matches: GeneratedMatch[] = []
@@ -100,10 +113,11 @@ export function generateSchedule(opts: ScheduleOptions): Schedule {
     const cycle = Math.floor(round / base.length)
     // Later cycles: rotate the round order so a cycle doesn't start with the same opponents.
     const pairs = base[(round + cycle) % base.length]!
-    const week = Math.floor(round / nights.length)
-    const night = nights[round % nights.length]!
-    const date = addDays(week1, week * 7 + NIGHTS.indexOf(night))
-    const defaultAt = zonedToUtc(date, opts.matchTime, opts.timezone).toISOString()
+    const week = Math.floor(round / perWeek)
+    const night = teamScheduled ? null : nights[round % nights.length]!
+    const date = night ? addDays(week1, week * 7 + NIGHTS.indexOf(night)) : addDays(week1, week * 7 + 6)
+    const defaultAt = zonedToUtc(date, night ? opts.matchTime : opts.playByTime!, opts.timezone).toISOString()
+    const playBy = teamScheduled ? defaultAt : null
 
     for (const [a, b] of pairs) {
       if (a === BYE || b === BYE) {
@@ -121,7 +135,7 @@ export function generateSchedule(opts: ScheduleOptions): Schedule {
       balance.set(away, (balance.get(away) ?? 0) - 1)
       lastHome.set(home, true)
       lastHome.set(away, false)
-      matches.push({ week: week + 1, round: round + 1, night, date, defaultAt, homeTeamId: home, awayTeamId: away })
+      matches.push({ week: week + 1, round: round + 1, night, date, defaultAt, playBy, homeTeamId: home, awayTeamId: away })
     }
   }
   return { matches, byes }

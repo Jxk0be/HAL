@@ -42,8 +42,8 @@ function submit() {
     <UiInput
       v-model="form.availability"
       label="Availability"
-      placeholder="Tue/Thu nights, weekends after 7 PM ET"
-      hint="Match nights are Tuesday and Thursday at 9 PM ET."
+      placeholder="Weeknights after 8 PM ET, weekends any time"
+      hint="Teams pick their own match times each week (by Sunday 7 PM ET), so say when you're usually free."
     />
     <div class="flex flex-col gap-1.5">
       <label :for="noteId" class="eyebrow text-muted">About you</label>

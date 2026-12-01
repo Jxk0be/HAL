@@ -22,14 +22,21 @@ export interface MatchCardData {
   stage: 'regular' | 'playoff' | 'preseason'
   playoffRound: number | null
   status: MatchStatus
+  /** The start time; while timeTbd it only holds the deadline. */
   scheduledAt: string
   defaultAt: string
+  /** Team-scheduled and the teams haven't agreed on a time yet. */
+  timeTbd: boolean
+  /** Team-scheduled: the match has to start by this time (rule 6). Null for fixed-time matches. */
+  playBy: string | null
   home: MatchTeam
   away: MatchTeam
   homeSeries: number | null
   awaySeries: number | null
   winnerTeamId: string | null
   forfeitTeamId: string | null
+  /** Both teams forfeited (no time agreed by the deadline): a 0-3 loss each. */
+  doubleForfeit: boolean
   broadcastLive: boolean
   broadcastUrl: string | null
   /** Who claimed or cast it. */
@@ -40,7 +47,7 @@ export interface MatchCardData {
 }
 
 export const MATCH_SELECT =
-  'id, season_id, division_id, week, stage, playoff_round, status, scheduled_at, default_at, home_series, away_series, winner_team_id, forfeit_team_id, broadcast_live, broadcast_url, broadcast_by, vod_url, confirmed_at, home:teams!matches_home_team_id_fkey(id, name, tag, logo_url), away:teams!matches_away_team_id_fkey(id, name, tag, logo_url)'
+  'id, season_id, division_id, week, stage, playoff_round, status, scheduled_at, default_at, time_tbd, play_by, home_series, away_series, winner_team_id, forfeit_team_id, double_forfeit, broadcast_live, broadcast_url, broadcast_by, vod_url, confirmed_at, home:teams!matches_home_team_id_fkey(id, name, tag, logo_url), away:teams!matches_away_team_id_fkey(id, name, tag, logo_url)'
 
 type MatchRow = {
   id: string
@@ -52,10 +59,13 @@ type MatchRow = {
   status: MatchStatus
   scheduled_at: string
   default_at: string
+  time_tbd: boolean
+  play_by: string | null
   home_series: number | null
   away_series: number | null
   winner_team_id: string | null
   forfeit_team_id: string | null
+  double_forfeit: boolean
   broadcast_live: boolean
   broadcast_url: string | null
   broadcast_by: string | null
@@ -77,12 +87,15 @@ export function toMatchCard(m: MatchRow): MatchCardData {
     status: m.status,
     scheduledAt: m.scheduled_at,
     defaultAt: m.default_at,
+    timeTbd: m.time_tbd,
+    playBy: m.play_by,
     home: team(m.home),
     away: team(m.away),
     homeSeries: m.home_series,
     awaySeries: m.away_series,
     winnerTeamId: m.winner_team_id,
     forfeitTeamId: m.forfeit_team_id,
+    doubleForfeit: m.double_forfeit,
     broadcastLive: m.broadcast_live,
     broadcastUrl: m.broadcast_url,
     broadcastBy: m.broadcast_by,

@@ -142,12 +142,32 @@ export interface TopPerformer {
 }
 
 export function resultMessage(
-  m: MsgMatch & { status: 'confirmed' | 'forfeit'; homeSeries: number | null; awaySeries: number | null; winnerTeamId: string | null; forfeitTeamId: string | null },
+  m: MsgMatch & {
+    status: 'confirmed' | 'forfeit'
+    homeSeries: number | null
+    awaySeries: number | null
+    winnerTeamId: string | null
+    forfeitTeamId: string | null
+    doubleForfeit?: boolean
+  },
   maps: ResultMap[],
   top: TopPerformer | null,
   siteUrl: string,
 ): MessagePayload {
   const winner = m.winnerTeamId === m.home.id ? m.home : m.winnerTeamId === m.away.id ? m.away : null
+  if (m.status === 'forfeit' && m.doubleForfeit) {
+    return {
+      allowed_mentions: NO_PINGS,
+      embeds: [
+        halEmbed({
+          title: `${m.home.tag} vs ${m.away.tag} · ${weekLabel(m.week)}`,
+          url: matchUrl(siteUrl, m.id),
+          description: `**Double forfeit:** ${m.home.name} and ${m.away.name} didn't agree on a time by the deadline, so both take a 0–3 loss.
+[Match page](${matchUrl(siteUrl, m.id)})`,
+        }),
+      ],
+    }
+  }
   if (m.status === 'forfeit') {
     const loser = m.forfeitTeamId === m.home.id ? m.home : m.away
     return {

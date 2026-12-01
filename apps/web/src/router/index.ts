@@ -150,6 +150,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'My Profile', requiresAuth: true },
   },
   {
+    path: '/calling-cards',
+    name: 'calling-cards',
+    component: () => import('@/views/CallingCardsView.vue'),
+    meta: { title: 'Calling Cards', requiresAuth: true },
+  },
+  {
     path: '/my-team',
     name: 'my-team',
     component: () => import('@/views/MyTeamView.vue'),

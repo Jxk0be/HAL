@@ -45,6 +45,10 @@ Deno.test('countdown text says the days left, match nights and the roster change
   assertEquals(e.description!.includes('Tuesday and Thursday at 9:00 PM ET'), true)
   assertEquals(e.description!.includes('**3 roster changes**'), true)
   assertEquals(buildAnnouncement('season_countdown', season, new Date('2027-01-31T06:00:00Z'), SITE).payload!.embeds![0]!.title, 'Season 1 starts tomorrow')
+  // Team-scheduled seasons explain the weekly deadline instead of match nights.
+  const teams = buildAnnouncement('season_countdown', { ...season, teamScheduling: true, playByTime: '19:00:00' }, now, SITE).payload!.embeds![0]!
+  assertEquals(teams.description!.includes('set by the two teams each week'), true)
+  assertEquals(teams.description!.includes('Sunday 7:00 PM ET'), true)
 })
 
 Deno.test('missing settings explain what to set', () => {

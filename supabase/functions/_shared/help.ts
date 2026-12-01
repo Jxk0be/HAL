@@ -31,7 +31,7 @@ const ANYWHERE: Field = {
 
 const CAPTAIN_COMMANDS =
   '`/report` after the match: pick it, attach up to 5 scoreboard screenshots, then enter the map scores. Player stats go on the site (9.1).\n' +
-  '`/reschedule` move a match: at least 24h before the default time, to a time in the same week. The other captain accepts or declines with the buttons (6.2–6.3).\n' +
+  "`/schedule` set the time for this week's match: run it in the matchup channel (it opens Monday 12 AM ET) and pick a day and time; the other captain accepts. The match has to start by Sunday 7 PM ET or someone forfeits (6.1–6.6).\n" +
   '`/dispute` within 24 hours of the match, with evidence. Opens a private thread with both captains and the admins (10.2–10.3).\n' +
   '`/preseason` propose a time for a preseason match (in your shared PRESEASON channel); the other captain accepts.'
 
@@ -45,7 +45,7 @@ function guideParts(kind: ChannelKind, siteUrl: string): { title: string; descri
       return {
         title: 'Your team channel',
         description:
-          'Private to your roster, league admins and the bot. Match reminders, check-in and reschedule requests land here.',
+          'Private to your roster, league admins and the bot. Match reminders, check-in and forfeit notices land here. Match times are set in each week\'s matchup channel.',
         fields: [
           {
             name: 'Match day',
@@ -136,7 +136,8 @@ function guideParts(kind: ChannelKind, siteUrl: string): { title: string; descri
         title: 'Blackhat Invitational League bot',
         description: 'Commands by channel:',
         fields: [
-          { name: 'Your team channel (captains)', value: '`/report` · `/reschedule` · `/dispute` · **Check in** button' },
+          { name: 'Your team channel (captains)', value: '`/report` · `/dispute` · **Check in** button' },
+          { name: 'Matchup channels (captains)', value: '`/schedule` propose a time · **Accept** / **Decline** buttons' },
           { name: '#free-agents', value: '**Post as free agent** button or `/lfg post` · `/lfg remove` · **Invite to team** button (captains)' },
           ANYWHERE,
         ],
@@ -180,7 +181,7 @@ export function helpEmbeds(kind: ChannelKind, viewer: Viewer, siteUrl: string): 
     notes.push(
       viewer.captain
         ? `You're a captain${viewer.teamName ? ` of ${viewer.teamName}` : ''}, so the captain commands are yours.`
-        : 'Only your captain and co-captain can check in, report, reschedule or dispute.',
+        : 'Only your captain and co-captain can schedule, check in, report or dispute.',
     )
   }
   const guide = guideEmbed(kind, siteUrl)

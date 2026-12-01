@@ -54,7 +54,8 @@ const inSeason = computed(() => season.value?.status === 'regular' || season.val
 // Tonight (league date) or the next match night.
 const upcoming = computed(() =>
   matches.value
-    .filter((m) => new Date(m.scheduledAt).getTime() > now - 3 * 3600_000 && !['confirmed', 'forfeit', 'cancelled'].includes(m.status))
+    // Matches without an agreed time yet (team-scheduled) only show once they have one.
+    .filter((m) => !m.timeTbd && new Date(m.scheduledAt).getTime() > now - 3 * 3600_000 && !['confirmed', 'forfeit', 'cancelled'].includes(m.status))
     .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)),
 )
 const nextNight = computed(() => {
@@ -200,7 +201,7 @@ const leaders = computed(() =>
         <template v-if="nextNight">
           <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p class="eyebrow text-accent">{{ nextNight.isTonight ? "Tonight's matches" : 'Next match night' }}</p>
+              <p class="eyebrow text-accent">{{ nextNight.isTonight ? "Today's matches" : 'Next matches' }}</p>
               <h2 id="next-title" class="mt-1 font-heading text-3xl">{{ formatLeagueTime(nextNight.startsAt, season?.timezone) }}</h2>
             </div>
             <UiCountdown :to="nextNight.startsAt" ended-label="Matches are on" />

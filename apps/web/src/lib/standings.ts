@@ -16,6 +16,10 @@ export interface Result {
   awayTeamId: string
   winnerTeamId: string | null
   maps: ResultMap[]
+  /** The team that forfeited: a 3–0 loss for it (as in the database's match_results_v). */
+  forfeitTeamId?: string | null
+  /** Both teams forfeited (no time agreed by the deadline): a 0–3 loss for each. */
+  doubleForfeit?: boolean
 }
 
 export interface StandingRow {
@@ -54,7 +58,16 @@ export function computeStandings(teams: { id: string; name: string }[], results:
   for (const r of results) {
     const home = rows.get(r.homeTeamId)
     const away = rows.get(r.awayTeamId)
-    if (!home || !away || !r.winnerTeamId) continue
+    if (!home || !away) continue
+    if (r.doubleForfeit) {
+      for (const t of [home, away]) {
+        t.played++
+        t.losses++
+        t.mapsLost += 3
+      }
+      continue
+    }
+    if (!r.winnerTeamId) continue
     home.played++
     away.played++
     if (r.winnerTeamId === r.homeTeamId) {
@@ -63,6 +76,12 @@ export function computeStandings(teams: { id: string; name: string }[], results:
     } else {
       away.wins++
       home.losses++
+    }
+    if (r.forfeitTeamId) {
+      const [winner, loser] = r.forfeitTeamId === r.homeTeamId ? [away, home] : [home, away]
+      winner.mapsWon += 3
+      loser.mapsLost += 3
+      continue
     }
     for (const m of r.maps) {
       if (m.homeScore > m.awayScore) {

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import CallingCard from '@/components/cards/CallingCard.vue'
+import { callingCardById } from '@/config/callingCards'
 import { computed } from 'vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import ProfileForm from '@/components/profile/ProfileForm.vue'
@@ -43,6 +45,7 @@ const roleLabel = computed(() => {
   if (t.isCoCaptain) return 'Co-captain'
   return t.role === 'starter' ? 'Starter' : 'Sub'
 })
+const equippedCard = computed(() => callingCardById(auth.profile?.calling_card))
 </script>
 
 <template>
@@ -126,6 +129,20 @@ const roleLabel = computed(() => {
             @saved="toast.success('Profile saved.')"
           />
           <p v-else role="alert" class="text-sm text-loss">Your profile didn't load. Refresh the page to try again.</p>
+        </UiCard>
+
+        <UiCard eyebrow="Public page" title="Calling card">
+          <template #actions>
+            <UiButton to="/calling-cards" size="sm" variant="secondary">{{ equippedCard ? 'Change' : 'Pick one' }}</UiButton>
+          </template>
+          <CallingCard
+            v-if="equippedCard"
+            :card="equippedCard.id"
+            :label="equippedCard.name"
+            :name="auth.displayName"
+            :tag="auth.team?.tag"
+          />
+          <p v-else class="text-sm text-muted">No calling card yet. Pick one and it shows at the top of your public player page.</p>
         </UiCard>
 
         <UiCard eyebrow="Public page" title="Customize">

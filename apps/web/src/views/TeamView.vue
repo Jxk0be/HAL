@@ -146,7 +146,7 @@ watch(team, (t) => {
                       <TeamLogo :tag="opp(m).tag" :name="opp(m).name" :logo-url="opp(m).logoUrl" size="sm" decorative />
                       <span class="min-w-0 flex-1">
                         <RouterLink :to="`/matches/${m.id}`" class="block truncate hover:text-accent">{{ side(m) === 'home' ? 'vs' : '@' }} {{ opp(m).name }}</RouterLink>
-                        <span class="text-xs text-muted">{{ weekLabel(m.week) }} · <LeagueTime :iso="m.scheduledAt" /></span>
+                        <span class="text-xs text-muted">{{ weekLabel(m.week) }} · <template v-if="m.timeTbd">time TBD, by <LeagueTime :iso="m.scheduledAt" /></template><LeagueTime v-else :iso="m.scheduledAt" /></span>
                       </span>
                     </li>
                   </ul>

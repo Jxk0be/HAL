@@ -58,8 +58,8 @@ Or tick **Move Members** on the Blackhat Bot role (Server Settings → Roles) yo
 
 ### Step 5: Register the slash commands
 
-From the repo root: `pnpm commands:register`. It should list `/ping, /link, /help, /lfg, /8s, /reschedule,
-/report, /dispute`. Type `/ping` in any channel: "Blackhat bot online." means the bot is hooked up.
+From the repo root: `pnpm commands:register`. It should list `/ping, /link, /help, /lfg, /8s, /schedule,
+/reschedule, /preseason, /report, /dispute`. Type `/ping` in any channel: "Blackhat bot online." means the bot is hooked up.
 
 ### Step 6: Create the categories and channels
 
@@ -164,9 +164,12 @@ Then the restrictions:
 - **#teams-recruiting:** read-only like #free-agents (@everyone → **Send Messages ✗**; the bot needs
   **Send Messages ✓** and **Embed Links ✓**). Captains post from **My team → Looking for players** on the
   site and the bot posts the card here. Set the channel ID in Admin → Discord → Bot channels.
-- **Match Day / Match Archive categories:** created by the bot (it needs **Manage Channels**, which it
-  already has for team channels). Each match gets a channel for both teams 15 minutes before; once the
-  result is confirmed the teams lose access and it moves to Match Archive (admins can still read it).
+- **Matchups / Match Day / Match Archive categories:** created by the bot (it needs **Manage Channels**,
+  which it already has for team channels). Every Monday at 12:00 AM ET each of that week's matches gets a
+  channel for both teams in **Matchups**, where they agree on a time with `/schedule` (playoff rounds too,
+  from the Monday of the round's deadline week; any fixed-time match gets its channel in **Match Day**
+  15 minutes before). Once the result is confirmed or the
+  match is forfeited the teams lose access and it moves to Match Archive (admins can still read it).
   Delete old Match Archive categories between seasons if the server gets near Discord's 500-channel limit.
 - **STAFF category and 🔊 Admin:** @everyone → **View Channel ✗**; BIL Admin → **View Channel ✓**.
   Sync the channels inside to the category.
@@ -263,8 +266,8 @@ Every staff action is public on the audit log: https://YOUR-SITE/audit-log
 • Short-handed? Mark who's out on the match page and request up to 2 emergency subs who aren't on a team (4.3).
 
 **Matches**
-• Default nights: Tuesday and Thursday, 9:00 PM Eastern. Every match is a best-of-5 (5.3, 6.1).
-• Reschedule: both captains agree at least 24h before the default time, to a time in the same week (6.2–6.3).
+• You pick the time. Every Monday the bot opens a matchup channel with your opponent; a captain proposes a time with `/schedule` and the other captain accepts. Every match is a best-of-5 (5.3, 6.1–6.3).
+• Deadline: the match has to start by Sunday 7:00 PM Eastern. No agreed time = forfeit: the team that never proposed one loses 3–0, or both teams forfeit if neither (or both) did. Playoffs work the same, with a deadline per round; if neither team schedules, the higher seed advances (6.6, 6.8).
 • Check in 15 minutes before: the captain picks exactly 4 players. 15 min late = lose map 1, 30 min late = lose the series (7.2–7.3).
 
 **After the match**

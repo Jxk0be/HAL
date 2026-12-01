@@ -21,6 +21,10 @@ export interface AnnouncementSeason {
   matchNights: string[]
   /** "21:00:00" */
   matchTime: string
+  /** Teams set their own times each week (rule 6); matchNights/matchTime are then unused. */
+  teamScheduling?: boolean
+  /** Weekly deadline on Sunday, "19:00:00". */
+  playByTime?: string
   timezone: string
   rosterLockAt: string | null
   maxRosterChanges: number
@@ -53,7 +57,14 @@ const DAY = 86_400_000
 
 const ts = (d: Date, style: 'D' | 'F' | 'R' = 'D') => `<t:${Math.floor(d.getTime() / 1000)}:${style}>`
 
+const clock = (hhmm: string) => {
+  const [h = 21, m = 0] = hhmm.split(':').map(Number)
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
+}
+
+/** When matches are played: "set by the two teams each week, …" or "Tuesday and Thursday at 9:00 PM ET". */
 function nights(s: AnnouncementSeason): string {
+  if (s.teamScheduling) return `set by the two teams each week: any time that week, starting by Sunday ${clock(s.playByTime ?? '19:00')} ET`
   const names = s.matchNights.map((n) => NIGHT_NAMES[n] ?? n)
   const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : (names[0] ?? 'match nights')
   const [h = 21, m = 0] = s.matchTime.split(':').map(Number)

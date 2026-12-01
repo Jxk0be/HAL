@@ -192,6 +192,19 @@ begin
      or (select forfeit_count from public.teams where id = v_b) <> 1 then
     raise exception 'FAIL: forfeit wrong';
   end if;
+  -- Switching the forfeit moves the count; a played result over a forfeit removes it.
+  perform public.admin_forfeit(v_m3, v_a);
+  if (select forfeit_count from public.teams where id = v_b) <> 0 or (select forfeit_count from public.teams where id = v_a) <> 1 then
+    raise exception 'FAIL: switching the forfeit left counts wrong';
+  end if;
+  perform public.admin_set_result(v_m3, jsonb_build_array(
+    jsonb_build_object('mode_id', v_mode, 'map_id', v_map, 'home_score', 250, 'away_score', 100),
+    jsonb_build_object('mode_id', v_mode, 'map_id', v_map, 'home_score', 250, 'away_score', 100),
+    jsonb_build_object('mode_id', v_mode, 'map_id', v_map, 'home_score', 250, 'away_score', 100)));
+  if (select forfeit_count from public.teams where id = v_a) <> 0 then
+    raise exception 'FAIL: a played result over a forfeit kept the count';
+  end if;
+  perform public.admin_forfeit(v_m3, v_b);
   perform public.admin_clear_result(v_m3);
   if not exists (select 1 from public.matches where id = v_m3 and status = 'scheduled' and winner_team_id is null)
      or (select forfeit_count from public.teams where id = v_b) <> 0 then

@@ -19,6 +19,7 @@ type ProfileUpdate = Pick<
   | 'youtube_handle'
   | 'x_handle'
   | 'tiktok_handle'
+  | 'calling_card'
 >
 
 /** Save the signed-in player's own profile. Confirmation timestamps are stamped by the server. */

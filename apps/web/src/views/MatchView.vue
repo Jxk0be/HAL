@@ -15,6 +15,7 @@ import MatchStatus from '@/components/match/MatchStatus.vue'
 import ReportStatusPanel from '@/components/report/ReportStatusPanel.vue'
 import DisputePanel from '@/components/match/DisputePanel.vue'
 import RescheduleCard from '@/components/match/RescheduleCard.vue'
+import MatchTimeCard from '@/components/match/MatchTimeCard.vue'
 import CheckInCard from '@/components/match/CheckInCard.vue'
 import EmergencySubCard from '@/components/match/EmergencySubCard.vue'
 import ReplayCard from '@/components/match/ReplayCard.vue'
@@ -44,6 +45,7 @@ const canReport = computed(() => {
   return Boolean(
     m && t && mySide.value && (t.isCaptain || t.isCoCaptain)
       && !['confirmed', 'forfeit', 'cancelled'].includes(m.status)
+      && !m.timeTbd
       && new Date(m.scheduledAt).getTime() <= Date.now(),
   )
 })
@@ -59,7 +61,7 @@ const final = computed(() => match.value?.status === 'confirmed' || match.value?
 /** Check-in is the one card that can need the viewer's action right now (red accent). */
 const needsCheckin = computed(() => {
   const m = match.value
-  if (!m || !captainOf.value) return false
+  if (!m || !captainOf.value || m.timeTbd) return false
   const start = new Date(m.scheduledAt).getTime()
   const now = Date.now()
   return now >= start - 15 * 60_000 && now <= start + 30 * 60_000 && !checkins.value.some((c) => c.teamId === captainOf.value)
@@ -68,7 +70,7 @@ const upcoming = computed(() => Boolean(match.value && new Date(match.value.sche
 const series = (side: 'home' | 'away') => {
   const m = match.value
   if (!m) return null
-  if (m.status === 'forfeit') return m.forfeitTeamId === m[side].id ? 0 : 3
+  if (m.status === 'forfeit') return m.doubleForfeit || m.forfeitTeamId === m[side].id ? 0 : 3
   return side === 'home' ? m.homeSeries : m.awaySeries
 }
 const teamName = (teamId: string) =>
@@ -134,8 +136,15 @@ watch(match, (m) => {
             </RouterLink>
           </div>
           <div class="mt-6 flex flex-col items-center gap-2 text-center">
-            <p class="text-muted"><LeagueTime :iso="match.scheduledAt" /></p>
-            <UiCountdown v-if="!final && upcoming" :to="match.scheduledAt" ended-label="Match time" />
+            <template v-if="match.timeTbd && match.status === 'scheduled'">
+              <p class="text-muted">Time not set yet · must start by <LeagueTime :iso="match.scheduledAt" /></p>
+              <UiCountdown v-if="upcoming" :to="match.scheduledAt" precision="minutes" ended-label="Deadline passed" />
+            </template>
+            <template v-else>
+              <p class="text-muted"><LeagueTime :iso="match.scheduledAt" /></p>
+              <UiCountdown v-if="!final && upcoming" :to="match.scheduledAt" ended-label="Match time" />
+            </template>
+            <p v-if="match.status === 'forfeit' && match.doubleForfeit" class="text-sm text-loss">Double forfeit: no time agreed by the deadline, a 0–3 loss for both teams.</p>
           </div>
 
           <!-- Map strip -->
@@ -164,7 +173,7 @@ watch(match, (m) => {
             <UiButton v-if="match.broadcastLive && match.broadcastUrl" :to="{ path: '/watch', query: { match: match.id } }">LIVE · Watch here</UiButton>
             <UiButton v-else-if="match.vodUrl" :to="{ hash: '#replay' }" variant="secondary">Watch the replay</UiButton>
             <UiButton v-else-if="match.broadcastUrl" :href="match.broadcastUrl" variant="secondary">Watch on {{ streamPlatform(match.broadcastUrl) }}</UiButton>
-            <UiBadge v-if="match.scheduledAt !== match.defaultAt" variant="outline">
+            <UiBadge v-if="!match.playBy && match.scheduledAt !== match.defaultAt" variant="outline">
               Rescheduled from&nbsp;<LeagueTime :iso="match.defaultAt" />
             </UiBadge>
           </div>
@@ -191,7 +200,8 @@ watch(match, (m) => {
           <p v-if="dispute.resolution" class="mt-3 text-sm"><strong class="text-accent">Decision:</strong> {{ dispute.resolution }}</p>
         </UiCard>
 
-        <RescheduleCard v-if="match.stage !== 'preseason'" accent="neutral" :match="match" :captain-of="captainOf" @changed="reload()" />
+        <MatchTimeCard v-if="match.playBy" :match="match" :captain-of="captainOf" @changed="reload()" />
+        <RescheduleCard v-else-if="match.stage !== 'preseason'" accent="neutral" :match="match" :captain-of="captainOf" @changed="reload()" />
         <UiCard v-else-if="captainOf" eyebrow="Match time" title="Preseason match">
           <p class="text-sm text-muted">
             To move it, propose a new time on <RouterLink to="/my-team" class="text-accent hover:text-accent-strong">My team</RouterLink> or with
@@ -199,7 +209,7 @@ watch(match, (m) => {
           </p>
         </UiCard>
 
-        <CheckInCard :accent="needsCheckin ? 'red' : 'neutral'" :match="match" :checkins="checkins" :captain-of="captainOf" @changed="reload()" />
+        <CheckInCard v-if="!match.timeTbd" :accent="needsCheckin ? 'red' : 'neutral'" :match="match" :checkins="checkins" :captain-of="captainOf" @changed="reload()" />
 
         <EmergencySubCard accent="neutral" :match="match" :captain-of="captainOf" />
 

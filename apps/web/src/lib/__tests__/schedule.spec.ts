@@ -138,3 +138,40 @@ describe('computeStandings', () => {
     expect(rows.every((r) => r.needsAdminDecision)).toBe(true)
   })
 })
+
+describe('team-scheduled seasons', () => {
+  const schedule = generateSchedule({ ...opts(8), playByTime: '19:00', perWeek: 2 })
+  it('makes the same number of matches, two per team per week', () => {
+    expect(schedule.matches).toHaveLength(generateSchedule(opts(8)).matches.length)
+    for (const w of [1, 4, 8]) {
+      const week = schedule.matches.filter((m) => m.week === w)
+      for (const t of teams(8)) expect(week.filter((m) => m.homeTeamId === t || m.awayTeamId === t)).toHaveLength(2)
+    }
+  })
+  it("gives every match its week's Sunday 7 PM ET deadline and no night", () => {
+    const w1 = schedule.matches.find((m) => m.week === 1)!
+    expect(w1.night).toBeNull()
+    expect(w1.playBy).toBe('2027-01-11T00:00:00.000Z') // Sun Jan 10, 7 PM EST
+    expect(w1.defaultAt).toBe(w1.playBy)
+    const w8 = schedule.matches.find((m) => m.week === 8)!
+    expect(w8.playBy).toBe('2027-03-01T00:00:00.000Z') // Sun Feb 28, 7 PM EST
+  })
+})
+
+describe('standings with forfeits', () => {
+  const ts = [
+    { id: 'a', name: 'A' },
+    { id: 'b', name: 'B' },
+    { id: 'c', name: 'C' },
+  ]
+  it('counts a forfeit as 3–0 and a double forfeit as a 0–3 loss for both', () => {
+    const rows = computeStandings(ts, [
+      { homeTeamId: 'a', awayTeamId: 'b', winnerTeamId: 'a', forfeitTeamId: 'b', maps: [] },
+      { homeTeamId: 'b', awayTeamId: 'c', winnerTeamId: null, doubleForfeit: true, maps: [] },
+    ])
+    const by = (id: string) => rows.find((r) => r.teamId === id)!
+    expect([by('a').wins, by('a').mapDiff]).toEqual([1, 3])
+    expect([by('b').played, by('b').losses, by('b').mapDiff]).toEqual([2, 2, -6])
+    expect([by('c').played, by('c').losses, by('c').mapDiff]).toEqual([1, 1, -3])
+  })
+})

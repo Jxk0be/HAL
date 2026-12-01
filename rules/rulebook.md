@@ -6,6 +6,8 @@ Effective: November 20, 2026
 
 Recent changes:
 
+- **Nov 30, 2026** Playoffs are team-scheduled too: staff set each round's deadline, and if neither team schedules a playoff match the higher seed advances (6.6, 6.8).
+- **Nov 30, 2026** Rewrote Section 6: teams now pick their own match times each week in a matchup channel the bot opens every Monday. Matches must start by Sunday 7:00 PM ET, and unscheduled matches are forfeited (6.6). Fixed match nights are gone.
 - **Nov 30, 2026** Changed 3.11: the wait after leaving or being dropped from a team is now 24 hours instead of 7 days.
 - **Nov 28, 2026** Added 3.13: every player on a roster, starters and subs, must be in the BIL Discord server.
 
@@ -106,17 +108,26 @@ Recent changes:
 
 **5.7** Preseason matches are optional. Teams that sign up are paired for 1 or 2 matches, and the two captains agree on each time. They are played and reported like league matches (Sections 7 to 10), but they don't count toward standings, stats, leaderboards or the forfeit limit in 12.2. Each preseason match must be at least 2 hours apart from any other match, so league casters can cover it.
 
-## 6. Scheduling and Reschedules
+## 6. Scheduling
 
-**6.1** Default match nights are Tuesday and Thursday at 9:00 PM Eastern (8:00 PM Central). Staff may set different match nights or times for a season, and the website shows the schedule.
+**6.1** The league schedule sets who plays whom each week; the two teams pick the time. A league week runs from Monday 12:00 AM to Sunday 11:59 PM Eastern, and every regular-season match must **start by Sunday at 7:00 PM Eastern** of its week (the deadline). Playoff deadlines are set by staff for each round (6.8).
 
-**6.2** A match can be rescheduled only if both captains agree on the website or with the bot, at least 24 hours before the default match time.
+**6.2** Every Monday at 12:00 AM Eastern the bot opens a private matchup channel for each of that week's matches, shared by both teams, league admins and casters. Use it to agree on a time.
 
-**6.3** The new time must fall in the same week as the original match: no later than Sunday at 11:59 PM Eastern of that week.
+**6.3** To set the time, a captain or co-captain proposes it with `/schedule` in the matchup channel or on the match page. The time is set when the other team's captain or co-captain accepts it. Times agreed anywhere else don't count (1.4).
 
-**6.4** If the captains do not agree in time, the default match time stands.
+**6.4** A proposed time must be at least 1 hour away, in the match's week and no later than the deadline. A team's own matches must be at least 2 hours apart. A new proposal replaces one that hasn't been answered yet.
 
-**6.5** Only one reschedule request per match can be open at a time. The team that made a request may cancel it until the other captain answers.
+**6.5** An agreed time can be moved the same way, with a new proposal the other team accepts, until 1 hour before it starts. Otherwise the agreed time stands.
+
+**6.6** If no time is agreed by the deadline, the match is not played and is recorded as a forfeit:
+- If only one team proposed a time at least 24 hours before the deadline, the other team forfeits and the proposing team wins 3–0.
+- If neither team did, or both did, both teams forfeit and each takes a 0–3 loss. In the playoffs, the higher seed advances instead and only the lower seed forfeits.
+- Every team that forfeits this way gets a forfeit toward the limit in 12.2.
+
+**6.7** Staff may set or change a match time when both captains ask, or when something outside the teams' control (such as a game or server outage) gets in the way.
+
+**6.8** Playoff matches are scheduled the same way. When staff create a playoff round they set its deadline, usually Sunday at 7:00 PM Eastern of that playoff week. The matchup channels open on the Monday of the deadline's week (right away if that Monday has passed), and times can be picked from that Monday up to the deadline.
 
 ## 7. Match Day
 
@@ -234,7 +245,7 @@ Recent changes:
 
 **12.1** Penalties include warnings, map forfeits, series forfeits, suspensions, bans and removal from the league. Every penalty is recorded in the public audit log.
 
-**12.2** A team that forfeits 2 series in a season is removed from the league, and its remaining matches are recorded as losses.
+**12.2** A team that forfeits 2 series in a season is removed from the league, and its remaining matches are recorded as losses. Forfeits for not scheduling a match (6.6) count.
 
 **12.3** A suspended or banned player may not play, captain or join a team until the suspension or ban ends.
 

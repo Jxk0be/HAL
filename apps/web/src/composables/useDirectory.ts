@@ -184,7 +184,7 @@ export function usePlayer(id: MaybeRefOrGetter<string | null | undefined>) {
       supabase.rpc('player_directory', { p_player_id: playerId, p_limit: 1 }),
       supabase
         .from('profiles')
-        .select('cod_rank, rank_exception_at, bio, main_role, profile_color, twitch_handle, youtube_handle, x_handle, tiktok_handle')
+        .select('cod_rank, rank_exception_at, bio, main_role, profile_color, twitch_handle, youtube_handle, x_handle, tiktok_handle, calling_card')
         .eq('id', playerId)
         .maybeSingle(),
       supabase
@@ -204,6 +204,7 @@ export function usePlayer(id: MaybeRefOrGetter<string | null | undefined>) {
           bio: r.bio,
           mainRole: r.main_role,
           color: r.profile_color,
+          callingCard: r.calling_card,
           socials: { twitch: r.twitch_handle, youtube: r.youtube_handle, x: r.x_handle, tiktok: r.tiktok_handle },
         }
       : null
@@ -225,5 +226,7 @@ export interface PlayerExtras {
   bio: string | null
   mainRole: string | null
   color: string | null
+  /** Equipped calling card id (config/callingCards.ts), or null. */
+  callingCard: string | null
   socials: Record<'twitch' | 'youtube' | 'x' | 'tiktok', string | null>
 }

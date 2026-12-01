@@ -43,8 +43,19 @@ export const COMMANDS: CommandDefinition[] = [
     ],
   },
   {
+    name: 'schedule',
+    description: "Propose a time for this week's match (captains); the other team accepts",
+    type: 1,
+    dm_permission: false,
+    options: [
+      { type: 3, name: 'day', description: 'Day (Eastern)', required: true, autocomplete: true },
+      { type: 3, name: 'time', description: 'Start time, Eastern: pick one or type it (9pm, 21:30)', required: true, autocomplete: true },
+      { type: 3, name: 'match', description: 'Which match (not needed inside its matchup channel)', required: false, autocomplete: true },
+    ],
+  },
+  {
     name: 'reschedule',
-    description: 'Ask the other team to move a match (captains, 24h before the default time)',
+    description: 'Ask the other team to move a fixed-time match (captains, 24h before the default time)',
     type: 1,
     dm_permission: false,
     options: [

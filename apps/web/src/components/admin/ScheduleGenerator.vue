@@ -55,6 +55,7 @@ const preview = computed(() => {
     matchTime: props.season.match_time.slice(0, 5),
     timezone: props.season.timezone,
     seed: seed.value,
+    ...(props.season.team_scheduling ? { playByTime: props.season.play_by_time.slice(0, 5), perWeek: props.season.matches_per_week } : {}),
   })
 })
 const summary = computed(() =>
@@ -67,7 +68,8 @@ function cell(teamId: string, week: number) {
   const games = preview.value.matches
     .filter((m) => m.week === week && (m.homeTeamId === teamId || m.awayTeamId === teamId))
     .map((m) => (m.homeTeamId === teamId ? `vs ${teamName(m.awayTeamId)}` : `@ ${teamName(m.homeTeamId)}`))
-  const byes = preview.value.byes.filter((b) => b.teamId === teamId && Math.ceil(b.round / props.season.match_nights.length) === week)
+  const perWeek = props.season.team_scheduling ? props.season.matches_per_week : props.season.match_nights.length
+  const byes = preview.value.byes.filter((b) => b.teamId === teamId && Math.ceil(b.round / perWeek) === week)
   return [...games, ...byes.map(() => 'bye')]
 }
 
@@ -81,6 +83,7 @@ async function save(replace: boolean) {
     home_team_id: m.homeTeamId,
     away_team_id: m.awayTeamId,
     default_at: m.defaultAt,
+    play_by: m.playBy,
   }))
   const r = await sm.createMatches(rows, replace)
   confirmOpen.value = false
@@ -111,7 +114,9 @@ async function saveEdit(id: string, patch: Parameters<typeof sm.updateMatch>[1])
       </div>
       <p class="pb-2 text-sm text-muted">
         <span class="tnum">{{ divTeams.length }}</span> approved teams ·
-        {{ season.regular_weeks }} weeks · {{ season.match_nights.join(' & ') }} at {{ season.match_time.slice(0, 5) }} ET
+        {{ season.regular_weeks }} weeks ·
+        <template v-if="season.team_scheduling">{{ season.matches_per_week }} per week, teams pick the times, by Sunday {{ season.play_by_time.slice(0, 5) }} ET</template>
+        <template v-else>{{ season.match_nights.join(' & ') }} at {{ season.match_time.slice(0, 5) }} ET</template>
       </p>
     </div>
 
@@ -143,7 +148,10 @@ async function saveEdit(id: string, patch: Parameters<typeof sm.updateMatch>[1])
             <tbody>
               <tr v-for="m in existing" :key="m.id" class="border-b border-line last:border-b-0">
                 <td class="tnum px-4 py-2">{{ m.week }}</td>
-                <td class="px-4 py-2 text-muted">{{ formatLeagueTime(m.scheduledAt, season.timezone) }}</td>
+                <td class="px-4 py-2 text-muted">
+                  <template v-if="m.timeTbd">TBD · by {{ formatLeagueTime(m.scheduledAt, season.timezone) }}</template>
+                  <template v-else>{{ formatLeagueTime(m.scheduledAt, season.timezone) }}</template>
+                </td>
                 <td class="px-4 py-2">{{ teamFull(m.homeTeamId) }} <span class="text-muted">vs</span> {{ teamFull(m.awayTeamId) }}</td>
                 <td class="px-4 py-2"><UiBadge>{{ m.status }}</UiBadge></td>
                 <td class="px-4 py-2 text-right">
@@ -193,8 +201,12 @@ async function saveEdit(id: string, patch: Parameters<typeof sm.updateMatch>[1])
           </table>
         </div>
         <p class="text-xs text-muted">
-          "vs" is a home match, "@" is away. Times are {{ season.match_time.slice(0, 5) }} Eastern on each match night; daylight saving
-          time is handled automatically.
+          "vs" is a home match, "@" is away.
+          <template v-if="season.team_scheduling">
+            Matches are saved without a time: each Monday the bot opens a channel per matchup and the teams agree on a time that has to start by Sunday
+            {{ season.play_by_time.slice(0, 5) }} Eastern.
+          </template>
+          <template v-else>Times are {{ season.match_time.slice(0, 5) }} Eastern on each match night; daylight saving time is handled automatically.</template>
         </p>
       </section>
     </template>

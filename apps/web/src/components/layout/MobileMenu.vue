@@ -23,6 +23,7 @@ const accountLinks = computed(() =>
   auth.isSignedIn
     ? [
         { label: 'My Profile', to: '/profile' },
+        { label: 'Calling Cards', to: '/calling-cards' },
         { label: 'My Team', to: '/my-team' },
         ...(auth.isOwner ? [{ label: 'Discord sync', to: '/admin/discord' }] : []),
       ]

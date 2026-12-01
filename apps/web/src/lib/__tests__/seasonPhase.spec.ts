@@ -75,6 +75,14 @@ describe('nextMilestone', () => {
     )
     expect(m?.label).toBe('Roster lock')
   })
+  it('counts to the weekly deadline when teams schedule their own matches', () => {
+    const s = { ...base, team_scheduling: true, play_by_time: '19:00:00' }
+    const m = nextMilestone(s, new Date('2026-01-13T12:00:00Z')) // Tue Jan 13
+    expect(m?.label).toBe('Week 2 · matches must start by')
+    expect(m?.at.toISOString()).toBe('2026-01-19T00:00:00.000Z') // Sun Jan 18, 7 PM EST
+    const start = nextMilestone({ ...s, status: 'signups' }, new Date('2025-12-20T00:00:00Z'))
+    expect(start?.at.toISOString()).toBe('2026-01-05T05:00:00.000Z') // Monday of week 1, 12 AM EST
+  })
   it('is null when nothing is ahead', () => {
     expect(nextMilestone({ ...base, status: 'complete' }, new Date('2026-06-01T00:00:00Z'))).toBeNull()
   })

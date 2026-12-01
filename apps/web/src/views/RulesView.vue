@@ -227,7 +227,7 @@ function mobileJump(number: string) {
       <div class="min-w-0">
         <!-- Toolbar: search + mobile jump -->
         <div class="mb-8 flex flex-col gap-3 print:hidden" role="search">
-          <UiInput v-model="term" label="Search the rules" placeholder="Search the rules, e.g. sub, reschedule, 4.2" hide-label>
+          <UiInput v-model="term" label="Search the rules" placeholder="Search the rules, e.g. sub, schedule, 4.2" hide-label>
             <template #prefix>
               <svg viewBox="0 0 20 20" class="size-4" fill="none" aria-hidden="true">
                 <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.5" />

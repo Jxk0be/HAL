@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import CallingCard from '@/components/cards/CallingCard.vue'
+import { callingCardById } from '@/config/callingCards'
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import UiAvatar from '@/components/ui/UiAvatar.vue'
@@ -31,6 +33,7 @@ const { breakdown: career, loading: careerLoading } = usePlayerBreakdown(id)
 const { breakdown: thisSeason, loading: seasonLoading } = usePlayerBreakdown(id, () => current.value?.season_id ?? null)
 const ready = useReady(() => loading.value || statsLoading.value || careerLoading.value || seasonLoading.value)
 
+const callingCard = computed(() => callingCardById(extras.value?.callingCard))
 const accent = computed(() => profileColorVar(extras.value?.color))
 const headerStyle = computed(() => ({
   borderTopColor: accent.value,
@@ -125,6 +128,14 @@ const statSlots = computed(() => {
               </li>
             </ul>
           </div>
+          <CallingCard
+            v-if="callingCard"
+            class="w-full shrink-0 sm:w-80 lg:w-[28rem]"
+            :card="callingCard.id"
+            :label="callingCard.name"
+            :name="player.name"
+            :tag="player.team?.tag"
+          />
         </div>
       </section>
 

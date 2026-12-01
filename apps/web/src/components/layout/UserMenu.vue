@@ -82,6 +82,9 @@ async function logout() {
         <RouterLink class="block px-4 py-2 text-sm hover:bg-surface-3" to="/profile" @click="open = false">
           My Profile
         </RouterLink>
+        <RouterLink class="block px-4 py-2 text-sm hover:bg-surface-3" to="/calling-cards" @click="open = false">
+          Calling Cards
+        </RouterLink>
         <RouterLink class="block px-4 py-2 text-sm hover:bg-surface-3" to="/my-team" @click="open = false">
           My Team
         </RouterLink>

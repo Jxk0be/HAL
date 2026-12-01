@@ -38,7 +38,7 @@ Deno.test('guides fit Discord embed limits', () => {
 
 Deno.test('channel-specific commands show up where they belong', () => {
   assertEquals(text('team').includes('`/report`'), true)
-  assertEquals(text('team').includes('`/reschedule`'), true)
+  assertEquals(text('team').includes('`/schedule`'), true)
   assertEquals(text('lfg').includes('`/lfg post`'), true)
   assertEquals(text('lfg').includes('`/report`'), false)
   assertEquals(GUIDE_KINDS.includes('announcements' as never), false)

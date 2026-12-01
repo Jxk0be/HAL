@@ -10,7 +10,7 @@ import { useSeasonMatches } from '@/composables/useSeasonMatches'
 import { useToast } from '@/composables/useToast'
 import { computeStandings } from '@/lib/standings'
 import { playoffPairs } from '@/lib/schedule'
-import { formatLeagueTime, zonedToUtc } from '@/lib/time'
+import { addDays, formatLeagueTime, mondayOf, zonedToUtc } from '@/lib/time'
 import type { Database } from '@/types/database'
 
 const props = defineProps<{
@@ -85,13 +85,32 @@ const roundName = (r: number, total = Math.log2(props.season.playoff_teams)) =>
 const nextRound = computed(() => lastRound.value + 1)
 const finished = computed(() => lastRound.value >= Math.log2(props.season.playoff_teams) && lastRoundDone.value)
 
+/**
+ * Team-scheduled seasons (rule 6.8): the round gets a deadline instead of a time; the two teams
+ * pick their time in the matchup channel, from the Monday of the deadline's week. Defaults to
+ * Sunday of the round's playoff week at the season deadline time.
+ */
+const teamMode = computed(() => props.season.team_scheduling)
 const date = ref('')
-const time = ref(props.season.match_time.slice(0, 5))
+const time = ref(teamMode.value ? props.season.play_by_time.slice(0, 5) : props.season.match_time.slice(0, 5))
+const defaultDeadline = computed(() =>
+  props.season.starts_on ? addDays(mondayOf(props.season.starts_on), (props.season.regular_weeks + nextRound.value - 1) * 7 + 6) : '',
+)
+watch(
+  defaultDeadline,
+  (d) => {
+    if (teamMode.value && d) date.value = d
+  },
+  { immediate: true },
+)
 const teamOptions = computed(() => divTeams.value.map((t) => ({ value: t.id, label: t.name })))
 
 async function create() {
-  if (!date.value) return toast.error('Pick a date for this round.')
+  if (!date.value) return toast.error(teamMode.value ? 'Pick a deadline for this round.' : 'Pick a date for this round.')
   const at = zonedToUtc(date.value, time.value, props.season.timezone).toISOString()
+  if (teamMode.value && new Date(at).getTime() < Date.now() + 24 * 3600_000) {
+    return toast.error('Give the teams at least a day: pick a deadline more than 24 hours away.')
+  }
   const rows = pairs.value.map(([home, away]) => ({
     division_id: divisionId.value || null,
     week: props.season.regular_weeks + nextRound.value,
@@ -100,6 +119,7 @@ async function create() {
     home_team_id: home,
     away_team_id: away,
     default_at: at,
+    play_by: teamMode.value ? at : null,
   }))
   if (rows.some((r) => !r.home_team_id || !r.away_team_id || r.home_team_id === r.away_team_id)) {
     return toast.error('Every match needs two different teams.')
@@ -148,7 +168,10 @@ async function create() {
         <ul class="mt-2 flex flex-col gap-2">
           <li v-for="m in playoffMatches.filter((x) => x.playoffRound === r)" :key="m.id" class="flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface px-4 py-2.5 text-sm">
             <span class="flex-1">{{ name(m.homeTeamId) }} <span class="text-muted">vs</span> {{ name(m.awayTeamId) }}</span>
-            <span class="text-xs text-muted">{{ formatLeagueTime(m.scheduledAt, season.timezone) }}</span>
+            <span class="text-xs text-muted">
+              <template v-if="m.timeTbd">Time TBD · by {{ formatLeagueTime(m.scheduledAt, season.timezone) }}</template>
+              <template v-else>{{ formatLeagueTime(m.scheduledAt, season.timezone) }}</template>
+            </span>
             <UiBadge v-if="m.winnerTeamId" variant="win">{{ name(m.winnerTeamId) }} won</UiBadge>
             <UiBadge v-else>{{ m.status }}</UiBadge>
           </li>
@@ -165,10 +188,14 @@ async function create() {
           </li>
         </ul>
         <div class="mt-4 grid gap-3 sm:grid-cols-[12rem_10rem_auto] sm:items-end">
-          <UiInput v-model="date" type="date" label="Date (ET)" />
-          <UiInput v-model="time" type="time" label="Time (ET)" />
+          <UiInput v-model="date" type="date" :label="teamMode ? 'Deadline (ET)' : 'Date (ET)'" />
+          <UiInput v-model="time" type="time" :label="teamMode ? 'Must start by (ET)' : 'Time (ET)'" />
           <UiButton :loading="sm.busy.value" @click="create">Create {{ roundName(nextRound) }}</UiButton>
         </div>
+        <p v-if="teamMode" class="mt-3 text-xs text-muted">
+          The teams pick their own time in the matchup channel the bot opens on the Monday of the deadline's week (right away if that Monday has passed).
+          If no time is agreed by the deadline, the team that never proposed one forfeits; if neither (or both) did, the higher seed advances (rule 6.6).
+        </p>
       </section>
       <p v-else-if="lastRound > 0 && !lastRoundDone" class="text-sm text-muted">
         The next round can be created once every {{ roundName(lastRound) }} match has a confirmed winner.

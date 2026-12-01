@@ -16,6 +16,10 @@ export interface BotMatch extends MsgMatch {
   awaySeries: number | null
   winnerTeamId: string | null
   forfeitTeamId: string | null
+  /** Both teams forfeited (no time agreed by the deadline). */
+  doubleForfeit: boolean
+  /** Team-scheduled and no time agreed yet: scheduledAt is only the deadline. */
+  timeTbd: boolean
   broadcastUrl: string | null
   broadcastBy: string | null
   home: BotTeam
@@ -23,7 +27,7 @@ export interface BotMatch extends MsgMatch {
 }
 
 export const MATCH_COLUMNS =
-  'id, week, status, scheduled_at, home_series, away_series, winner_team_id, forfeit_team_id, broadcast_url, broadcast_by, ' +
+  'id, week, status, scheduled_at, home_series, away_series, winner_team_id, forfeit_team_id, double_forfeit, time_tbd, broadcast_url, broadcast_by, ' +
   'home:teams!matches_home_team_id_fkey(id, name, tag, discord_channel_id, captain:profiles!teams_captain_id_fkey(discord_id), co:profiles!teams_co_captain_id_fkey(discord_id)), ' +
   'away:teams!matches_away_team_id_fkey(id, name, tag, discord_channel_id, captain:profiles!teams_captain_id_fkey(discord_id), co:profiles!teams_co_captain_id_fkey(discord_id))'
 
@@ -49,6 +53,8 @@ export function toBotMatch(m: any): BotMatch {
     awaySeries: m.away_series,
     winnerTeamId: m.winner_team_id,
     forfeitTeamId: m.forfeit_team_id,
+    doubleForfeit: Boolean(m.double_forfeit),
+    timeTbd: Boolean(m.time_tbd),
     broadcastUrl: m.broadcast_url,
     broadcastBy: m.broadcast_by,
     home: toTeam(m.home),

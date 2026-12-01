@@ -147,12 +147,18 @@ const adminTiles = computed(() => {
                 <p class="w-full truncate font-heading text-lg">{{ opponent.name }}</p>
               </div>
             </div>
-            <div class="mt-5 flex flex-col items-center gap-1 text-center">
+            <div v-if="d.nextMatch.value.timeTbd" class="mt-5 flex flex-col items-center gap-1 text-center">
+              <p class="text-muted">No time set yet · must start by <LeagueTime :iso="d.nextMatch.value.scheduledAt" /></p>
+              <p class="tnum font-heading text-2xl"><UiCountdown :to="d.nextMatch.value.scheduledAt" /></p>
+              <p class="text-xs text-faint">left to agree on a time and play</p>
+            </div>
+            <div v-else class="mt-5 flex flex-col items-center gap-1 text-center">
               <p class="text-muted"><LeagueTime :iso="d.nextMatch.value.scheduledAt" /></p>
               <p class="tnum font-heading text-2xl"><UiCountdown :to="d.nextMatch.value.scheduledAt" /></p>
             </div>
             <div class="mt-5 flex flex-wrap justify-center gap-2">
-              <UiButton v-if="action === 'checkin'" :to="`/matches/${d.nextMatch.value.id}`">Check in</UiButton>
+              <UiButton v-if="action === 'schedule'" :to="{ path: `/matches/${d.nextMatch.value.id}`, hash: '#match-time' }">Pick a time</UiButton>
+              <UiButton v-else-if="action === 'checkin'" :to="`/matches/${d.nextMatch.value.id}`">Check in</UiButton>
               <UiButton v-else-if="action === 'report'" :to="`/report/${d.nextMatch.value.id}`">Report result</UiButton>
               <UiButton v-else-if="action === 'watch'" :to="`/watch?match=${d.nextMatch.value.id}`">Watch live</UiButton>
               <UiButton :variant="action === 'view' ? 'primary' : 'secondary'" :to="`/matches/${d.nextMatch.value.id}`">
@@ -205,6 +211,12 @@ const adminTiles = computed(() => {
               <RouterLink :to="`/matches/${r.match.id}`" class="hover:text-accent">
                 Reschedule request: {{ r.match.home.tag }} vs {{ r.match.away.tag }} to
                 <span class="text-text">{{ formatLeagueTime(r.proposedAt) }}</span>
+              </RouterLink>
+            </li>
+            <li v-for="m in d.toSchedule.value" :key="`s-${m.id}`" class="py-3">
+              <RouterLink :to="{ path: `/matches/${m.id}`, hash: '#match-time' }" class="hover:text-accent">
+                Set a time for {{ m.home.tag }} vs {{ m.away.tag }}
+                <span class="text-muted">(must start by {{ formatLeagueTime(m.scheduledAt) }})</span>
               </RouterLink>
             </li>
             <li v-for="m in d.toReport.value" :key="m.id" class="py-3">

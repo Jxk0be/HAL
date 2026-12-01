@@ -17,6 +17,8 @@ export type SeasonPatch = Partial<
     | 'matches_per_week'
     | 'match_nights'
     | 'match_time'
+    | 'team_scheduling'
+    | 'play_by_time'
     | 'timezone'
     | 'roster_lock_at'
     | 'playoff_teams'

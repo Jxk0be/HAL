@@ -12,6 +12,7 @@ import { inviteButton } from './invite.ts'
 import { subsButton } from './subs.ts'
 import { eightsButton, eightsCommand } from './eights.ts'
 import { preseasonAutocomplete, preseasonButton, preseasonCommand } from './preseason.ts'
+import { scheduleAutocomplete, scheduleButton, scheduleCommand } from './schedule.ts'
 
 /**
  * Command, component, modal and autocomplete handlers. Later steps register more here:
@@ -54,6 +55,7 @@ export const registry: Registry = {
     dispute: disputeCommand,
     '8s': eightsCommand,
     preseason: preseasonCommand,
+    schedule: scheduleCommand,
   },
   components: {
     checkin: checkinHandler,
@@ -64,6 +66,7 @@ export const registry: Registry = {
     subs: subsButton,
     eights: eightsButton,
     preseason: preseasonButton,
+    mtime: scheduleButton,
     recruit: recruitButton,
   },
   modals: {
@@ -76,5 +79,6 @@ export const registry: Registry = {
     report: reportAutocomplete,
     dispute: disputeAutocomplete,
     preseason: preseasonAutocomplete,
+    schedule: scheduleAutocomplete,
   },
 }
